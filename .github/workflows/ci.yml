@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Huỷ các lần chạy cũ trên cùng một nhánh/PR khi có commit mới.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        # Build cần biến VITE_* lúc build-time; dùng giá trị giả, CI không gọi backend thật.
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_dummy
+          VITE_SUPABASE_PROJECT_ID: example
+          SUPABASE_URL: https://example.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_dummy
+        run: npm run build
+
+      - name: Lint
+        # Không chặn merge: codebase hiện có sẵn lỗi prettier (xuống dòng/format).
+        # Khi nào chạy `npm run format` dọn sạch thì bỏ dòng continue-on-error để lint
+        # trở thành cổng bắt buộc.
+        run: npm run lint
+        continue-on-error: true
