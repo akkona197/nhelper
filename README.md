@@ -61,7 +61,6 @@ Every user table has Row Level Security enabled; each user reads and writes only
 ## Known limitations
 
 - No evaluation set yet for the AI Inbox. Model choice was made by manual testing, not measured accuracy, latency or cost.
-- The `parse-tasks` function is deployed with `verify_jwt = false`.
 - The feedback migration hardcodes the owner's email; change it before reusing the schema.
 - Backups cover database tables only, not Storage files.
 

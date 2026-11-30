@@ -41,8 +41,17 @@ function InboxPage() {
     if (!text.trim()) return;
     setBusy(true);
     try {
+      // parse-tasks chạy với verify_jwt = true nên phải gửi access token của phiên
+      // đăng nhập. supabase-js tự đính kèm, nhưng ta lấy session tường minh để
+      // bắt sớm trường hợp token hết hạn và báo lỗi rõ ràng thay vì 401 khó hiểu.
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        return;
+      }
       const { data, error } = await supabase.functions.invoke("parse-tasks", {
         body: { message: text, now: new Date().toISOString() },
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
