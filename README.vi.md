@@ -131,7 +131,7 @@ supabase secrets set CF_ACCOUNT_ID=<cloudflare-account-id> CF_API_TOKEN=<token-c
 supabase functions deploy parse-tasks
 ```
 
-Cấu hình hiện tại trong `supabase/config.toml` là `verify_jwt = false`, nghĩa là function không yêu cầu JWT và CORS cho phép mọi origin.
+Cấu hình trong `supabase/config.toml` là `verify_jwt = true`, nghĩa là function yêu cầu access token hợp lệ của người dùng đã đăng nhập. Client (`src/routes/inbox.tsx`) gửi kèm token này khi gọi; trang Inbox nằm sau `RequireAuth` nên luôn có phiên đăng nhập. CORS vẫn cho phép mọi origin ở tầng function.
 
 ## Triển khai
 
