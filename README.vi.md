@@ -36,7 +36,7 @@ Chức năng bổ trợ:
 - UI: Tailwind CSS 4, shadcn/ui (Radix UI), lucide-react, framer-motion, Recharts, Sonner
 - Editor: Tiptap
 - Backend: Supabase (Postgres, Auth, Storage, Realtime, Edge Functions)
-- AI: Cloudflare Workers AI, gọi từ Edge Function
+- AI: Claude API (Anthropic Messages API), gọi từ Edge Function
 - Hosting: Cloudflare Workers (`wrangler.jsonc`)
 - Công cụ: ESLint, Prettier, Bun (`bunfig.toml`)
 
@@ -118,16 +118,18 @@ Lưu ý: migration `20260728050000_feedback.sql` gắn cứng email chủ ứng 
 
 ## Edge Function `parse-tasks`
 
-Nhận `{ message, now }`, gọi Cloudflare Workers AI để bóc tách task, trả về `{ tasks, model }`.
+Nhận `{ message, now }`, gọi Claude API (Anthropic Messages API) để bóc tách task, trả về `{ tasks, model }`.
 
-- Model chính: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. Model dự phòng khi lỗi: `@cf/meta/llama-3.1-8b-instruct`.
-- Đầu ra ép theo JSON schema. Mỗi task gồm `title`, `description`, `priority`, `estimate_minutes`, `deadline`.
+- Model: `claude-haiku-5-5` (rẻ & nhanh). Đổi qua env `ANTHROPIC_MODEL` nếu cần (vd `claude-sonnet-5-5`).
+- Đầu ra ép theo JSON schema bằng structured outputs (`output_config.format`), nên schema do API đảm bảo chứ không chỉ dựa vào prompt. Mỗi task gồm `title`, `description`, `priority`, `estimate_minutes`, `deadline`.
 - Quy tắc gom tách: mỗi đầu việc là một task, các dòng nhãn hoặc thông tin (kênh, PIC, link, tiêu đề tuần) gộp vào mô tả, không tạo task riêng.
 
 Secret cần đặt cho function:
 
 ```bash
-supabase secrets set CF_ACCOUNT_ID=<cloudflare-account-id> CF_API_TOKEN=<token-co-quyen-workers-ai>
+supabase secrets set ANTHROPIC_API_KEY=<anthropic-api-key>
+# tuỳ chọn: đổi model (mặc định claude-haiku-5-5)
+# supabase secrets set ANTHROPIC_MODEL=claude-sonnet-5-5
 supabase functions deploy parse-tasks
 ```
 
