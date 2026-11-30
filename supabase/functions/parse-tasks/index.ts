@@ -1,4 +1,5 @@
-// Parse a free-form message into structured task suggestions using Cloudflare Workers AI.
+// Parse a free-form message into structured task suggestions using the Claude API
+// (Anthropic Messages API, structured outputs).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -7,11 +8,9 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-// 70B fp8-fast lam chinh (chat luong tot, van nhanh); 8B du phong neu loi.
-const MODELS = [
-  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  "@cf/meta/llama-3.1-8b-instruct",
-];
+const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
+// Haiku 5.5: model re & nhanh, du cho tac vu boc tach task. Doi qua env ANTHROPIC_MODEL neu can.
+const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-haiku-5-5";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -27,11 +26,10 @@ serve(async (req) => {
       });
     }
 
-    const ACCOUNT_ID = Deno.env.get("CF_ACCOUNT_ID");
-    const CF_API_TOKEN = Deno.env.get("CF_API_TOKEN");
-    if (!ACCOUNT_ID || !CF_API_TOKEN) {
+    const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!ANTHROPIC_API_KEY) {
       return new Response(
-        JSON.stringify({ error: "CF_ACCOUNT_ID / CF_API_TOKEN chua duoc cau hinh" }),
+        JSON.stringify({ error: "ANTHROPIC_API_KEY chua duoc cau hinh" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -49,7 +47,7 @@ CÁCH GOM/TÁCH (quan trọng nhất):
 
 TỪNG TRƯỜNG:
 - title: động từ + đối tượng, ngắn gọn (vd "Làm slide báo cáo tuần W32").
-- description: gộp đủ ngữ cảnh quan trọng (kênh, người phụ trách, link, điều kiện). Nếu thông tin thiếu thì để ngắn gọn, KHÔNG bịa thêm.
+- description: gộp đủ ngữ cảnh quan trọng (kênh, người phụ trách, link, điều kiện). Nếu thông tin thiếu thì để ngắn gọn, KHÔNG bịa thêm. Nếu không có gì để ghi thì để null.
 - priority: "high" nếu có "gấp/urgent/asap/trước hạn...", "low" nếu "khi nào rảnh/khi tiện", còn lại "medium".
 - estimate_minutes: ước lượng thời gian (15, 30, 60, 90, 120...).
 - deadline: chuỗi ISO 8601 có offset, hoặc null. Suy ra từ "thứ 4", "trước thứ 6", "ngày mai 5h chiều", "cuối tuần này"... Mốc thời gian hiện tại: ${referenceTime}. Nếu chỉ có ngày, đặt 18:00. Không rõ thì để null.
@@ -70,7 +68,9 @@ Output:
   {"title":"Chuẩn bị meeting quản lý","description":"Chuẩn bị và gửi tài liệu trước 5h chiều thứ 6.","priority":"high","estimate_minutes":60,"deadline":null}
 ]}`;
 
-    const jsonSchema = {
+    // Structured outputs: ep model tra ve JSON dung schema. additionalProperties:false
+    // va liet ke du required (truong khong bat buoc dung type nullable).
+    const schema = {
       type: "object",
       properties: {
         tasks: {
@@ -79,99 +79,92 @@ Output:
             type: "object",
             properties: {
               title: { type: "string" },
-              description: { type: "string" },
+              description: { type: ["string", "null"] },
               priority: { type: "string", enum: ["low", "medium", "high"] },
               estimate_minutes: { type: "number" },
               deadline: { type: ["string", "null"] },
             },
-            required: ["title", "priority", "estimate_minutes"],
+            required: [
+              "title",
+              "description",
+              "priority",
+              "estimate_minutes",
+              "deadline",
+            ],
+            additionalProperties: false,
           },
         },
       },
       required: ["tasks"],
+      additionalProperties: false,
     };
 
-    const body = JSON.stringify({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: message },
-      ],
-      response_format: { type: "json_schema", json_schema: jsonSchema },
-      max_tokens: 2048,
-      temperature: 0.2,
+    const resp = await fetch(ANTHROPIC_API, {
+      method: "POST",
+      headers: {
+        "x-api-key": ANTHROPIC_API_KEY,
+        "anthropic-version": "2026-10-21",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 2048,
+        thinking: { type: "disabled" }, // Haiku 5.5: tat thinking cho nhanh (cho phep o effort <= high)
+        system: systemPrompt,
+        messages: [{ role: "user", content: message }],
+        output_config: { format: { type: "json_schema", schema } },
+      }),
     });
 
-    let parsed: any = null;
-    let lastStatus = 0;
-    let lastText = "";
-    let usedModel = "";
-
-    for (const model of MODELS) {
-      const resp = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/${model}`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${CF_API_TOKEN}`,
-            "Content-Type": "application/json",
-          },
-          body,
-        },
+    const raw = await resp.text();
+    if (!resp.ok) {
+      console.error("Anthropic API error", resp.status, raw);
+      return new Response(
+        JSON.stringify({ error: "AI service error", detail: raw.slice(0, 500) }),
+        { status: resp.status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+    }
 
-      const raw = await resp.text();
-      if (!resp.ok) {
-        lastStatus = resp.status;
-        lastText = raw;
-        console.error("Cloudflare AI error", model, resp.status, raw);
-        continue; // thu model ke tiep
-      }
+    let data: any;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      console.error("Anthropic non-JSON", raw.slice(0, 500));
+      return new Response(
+        JSON.stringify({ error: "AI service error", detail: raw.slice(0, 500) }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
-      let data: any;
-      try {
-        data = JSON.parse(raw);
-      } catch {
-        lastText = raw;
-        console.error("Cloudflare AI non-JSON", model, raw);
-        continue;
-      }
+    if (data?.stop_reason === "refusal") {
+      console.error("Anthropic refusal", JSON.stringify(data?.stop_details));
+      return new Response(
+        JSON.stringify({ error: "AI tu choi xu ly noi dung nay" }),
+        { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
-      if (data?.success === false) {
-        lastText = raw;
-        console.error("Cloudflare AI success=false", model, raw);
-        continue;
-      }
-
-      // result.response co the la object (khi dung json_schema) hoac string.
-      const out = data?.result?.response;
-      try {
-        parsed = typeof out === "string" ? JSON.parse(out) : out;
-      } catch (e) {
-        console.error("parse CF output failed", model, e, out);
-        continue;
-      }
-      if (parsed) {
-        usedModel = model;
-        break;
-      }
+    // Structured outputs tra JSON trong text block.
+    const textBlock = Array.isArray(data?.content)
+      ? data.content.find((b: any) => b?.type === "text")
+      : null;
+    let parsed: any = null;
+    try {
+      parsed = textBlock?.text ? JSON.parse(textBlock.text) : null;
+    } catch (e) {
+      console.error("parse Claude output failed", e, textBlock?.text?.slice(0, 500));
     }
 
     if (!parsed) {
       return new Response(
-        JSON.stringify({
-          error: "AI service error",
-          detail: lastText.slice(0, 500),
-        }),
-        {
-          status: lastStatus || 502,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+        JSON.stringify({ error: "AI service error", detail: "empty/invalid output" }),
+        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
     const tasks = Array.isArray(parsed?.tasks) ? parsed.tasks : [];
 
-    return new Response(JSON.stringify({ tasks, model: usedModel }), {
+    return new Response(JSON.stringify({ tasks, model: data?.model || MODEL }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

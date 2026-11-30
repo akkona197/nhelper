@@ -32,9 +32,8 @@ Browser (React 19, TanStack Start)  --->  Cloudflare Workers (hosting, SSR)
         |
         +--> Supabase: Postgres + Row Level Security, Auth, Storage, Realtime
         |
-        +--> Supabase Edge Function `parse-tasks`  --->  Cloudflare Workers AI
-                                                          primary:  Llama 3.3 70B (fp8-fast)
-                                                          fallback: Llama 3.1 8B
+        +--> Supabase Edge Function `parse-tasks`  --->  Claude API (Anthropic Messages API)
+                                                          model: Claude Haiku 5.5 (structured outputs)
 ```
 
 Every user table has Row Level Security enabled; each user reads and writes only rows with their own `user_id`.
@@ -49,6 +48,7 @@ Every user table has Row Level Security enabled; each user reads and writes only
 4. Switched to Cloudflare Workers AI after the Gemini free tier became unavailable in the deployment region.
 5. Tried Llama 3.1 8B as primary for latency, with 70B as fallback.
 6. Settled on Llama 3.3 70B fp8-fast as primary and 8B as fallback, together with a stricter prompt, because task grouping quality mattered more than the latency gain.
+7. Moved to the Claude API (Anthropic Messages API) on Claude Haiku 5.5 with structured outputs, so the JSON schema is enforced by the API rather than only by the prompt. The model is set via the `ANTHROPIC_MODEL` env var (default `claude-haiku-5-5`) so it can be changed without a code edit.
 
 **Structured output instead of free-text parsing.** The request uses a JSON schema (`response_format: json_schema`) and `temperature: 0.2`. The function still tolerates either a string or an object in the response and falls through to the next model on any parse failure, so a single bad generation does not surface as a user error.
 
@@ -66,7 +66,7 @@ Every user table has Row Level Security enabled; each user reads and writes only
 
 ## Tech stack
 
-TanStack Start, TanStack Router, TanStack Query, React 19, TypeScript, Vite 7, Tailwind CSS 4, shadcn/ui, Tiptap, Recharts, Supabase (Postgres, Auth, Storage, Realtime, Edge Functions), Cloudflare Workers, Cloudflare Workers AI.
+TanStack Start, TanStack Router, TanStack Query, React 19, TypeScript, Vite 7, Tailwind CSS 4, shadcn/ui, Tiptap, Recharts, Supabase (Postgres, Auth, Storage, Realtime, Edge Functions), Cloudflare Workers (hosting), Claude API (Anthropic) for the AI Inbox.
 
 ## Run locally
 
@@ -88,7 +88,9 @@ supabase db push
 Deploy the AI function:
 
 ```bash
-supabase secrets set CF_ACCOUNT_ID=<cloudflare-account-id> CF_API_TOKEN=<token-with-workers-ai-access>
+supabase secrets set ANTHROPIC_API_KEY=<anthropic-api-key>
+# optional: override the model (default claude-haiku-5-5)
+# supabase secrets set ANTHROPIC_MODEL=claude-sonnet-5-5
 supabase functions deploy parse-tasks
 ```
 
