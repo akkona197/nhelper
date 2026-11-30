@@ -93,7 +93,7 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
       recurrence,
       recurrence_days: recurrence === "weekly" ? days : [],
       start_time: startTime ? `${startTime}:00` : null,
-      deadline: recurrence === "none" && deadline ? new Date(deadline).toISOString() : null,
+      deadline: deadline ? new Date(deadline).toISOString() : null,
       reminder_minutes: reminder === "" ? null : Number(reminder),
       project_id: projectId === "__none" ? null : projectId,
     };
@@ -247,12 +247,13 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
               <Label>Giờ bắt đầu</Label>
               <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
             </div>
-            {recurrence === "none" && (
-              <div className="space-y-2">
-                <Label>Deadline</Label>
-                <Input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-              </div>
-            )}
+            <div className="space-y-2">
+              <Label>Deadline</Label>
+              <Input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+              {recurrence !== "none" && (
+                <p className="text-[11px] text-muted-foreground">Hạn chót chung cho cả chuỗi lặp (tuỳ chọn).</p>
+              )}
+            </div>
           </div>
           <div className="space-y-2">
             <Label>Nhắc trước (phút)</Label>

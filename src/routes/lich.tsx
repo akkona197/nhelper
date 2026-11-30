@@ -746,6 +746,11 @@ function WeekView() {
                             >
                               {task.title}
                             </button>
+                            {task.description && (
+                              <p className={`text-[11px] text-muted-foreground leading-snug mt-0.5 whitespace-pre-wrap line-clamp-2 ${instance?.is_done ? "line-through" : ""}`}>
+                                {task.description}
+                              </p>
+                            )}
                             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono mt-0.5 flex-wrap">
                               {(instance?.scheduled_time || task.start_time) && (
                                 <span className="flex items-center gap-0.5">
