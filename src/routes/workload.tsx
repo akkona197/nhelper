@@ -19,7 +19,16 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Clock, TrendingUp, CheckCircle2, Download } from "lucide-react";
 import { toast } from "sonner";
 import { downloadWorkloadCsv } from "@/lib/workload-export";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid, Cell } from "recharts";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  ResponsiveContainer,
+  Tooltip,
+  CartesianGrid,
+  Cell,
+} from "recharts";
 
 export const Route = createFileRoute("/workload")({
   component: () => (
@@ -85,7 +94,12 @@ function Workload() {
         count += 1;
         if (inst.is_done) done += 1;
       });
-      return { day: format(d, "EEE", { locale: vi }), hours: +(minutes / 60).toFixed(2), count, done };
+      return {
+        day: format(d, "EEE", { locale: vi }),
+        hours: +(minutes / 60).toFixed(2),
+        count,
+        done,
+      };
     });
   }, [tasks, instances, days]);
 
@@ -114,7 +128,8 @@ function Workload() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Workload</h1>
           <p className="text-sm text-muted-foreground">
-            {format(days[0], "dd MMM", { locale: vi })} – {format(days[6], "dd MMM yyyy", { locale: vi })}
+            {format(days[0], "dd MMM", { locale: vi })} –{" "}
+            {format(days[6], "dd MMM yyyy", { locale: vi })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +140,12 @@ function Workload() {
           <Button variant="outline" size="icon" onClick={() => setAnchor(addWeeks(anchor, -1))}>
             <ChevronLeft className="size-4" />
           </Button>
-          <Button variant="outline" className="min-w-[92px]" onClick={() => setAnchor(new Date())} title="Về tuần này">
+          <Button
+            variant="outline"
+            className="min-w-[92px]"
+            onClick={() => setAnchor(new Date())}
+            title="Về tuần này"
+          >
             {navLabel}
           </Button>
           <Button variant="outline" size="icon" onClick={() => setAnchor(addWeeks(anchor, 1))}>
@@ -135,9 +155,21 @@ function Workload() {
       </header>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <Stat icon={<Clock className="size-4" />} label="Tổng giờ ước tính" value={`${totalHours.toFixed(1)}h`} />
-        <Stat icon={<TrendingUp className="size-4" />} label="Trung bình / ngày" value={`${(totalHours / 6).toFixed(1)}h`} />
-        <Stat icon={<CheckCircle2 className="size-4" />} label="Hoàn thành" value={`${completion}% (${totalDone}/${totalCount})`} />
+        <Stat
+          icon={<Clock className="size-4" />}
+          label="Tổng giờ ước tính"
+          value={`${totalHours.toFixed(1)}h`}
+        />
+        <Stat
+          icon={<TrendingUp className="size-4" />}
+          label="Trung bình / ngày"
+          value={`${(totalHours / 6).toFixed(1)}h`}
+        />
+        <Stat
+          icon={<CheckCircle2 className="size-4" />}
+          label="Hoàn thành"
+          value={`${completion}% (${totalDone}/${totalCount})`}
+        />
       </div>
 
       <div className="surface rounded-xl border p-5">
@@ -146,15 +178,33 @@ function Workload() {
           <ResponsiveContainer>
             <BarChart data={data}>
               <CartesianGrid stroke="oklch(0.3 0.02 270 / 0.3)" vertical={false} />
-              <XAxis dataKey="day" stroke="oklch(0.66 0.02 265)" tickLine={false} axisLine={false} />
+              <XAxis
+                dataKey="day"
+                stroke="oklch(0.66 0.02 265)"
+                tickLine={false}
+                axisLine={false}
+              />
               <YAxis stroke="oklch(0.66 0.02 265)" tickLine={false} axisLine={false} unit="h" />
               <Tooltip
-                contentStyle={{ background: "oklch(0.21 0.022 270)", border: "1px solid oklch(0.3 0.02 270)", borderRadius: 8 }}
+                contentStyle={{
+                  background: "oklch(0.21 0.022 270)",
+                  border: "1px solid oklch(0.3 0.02 270)",
+                  borderRadius: 8,
+                }}
                 labelStyle={{ color: "oklch(0.96 0.01 260)" }}
               />
               <Bar dataKey="hours" radius={[6, 6, 0, 0]}>
                 {data.map((d, i) => (
-                  <Cell key={i} fill={d.hours > 8 ? "oklch(0.7 0.22 20)" : d.hours > 5 ? "oklch(0.82 0.17 75)" : "oklch(0.72 0.18 285)"} />
+                  <Cell
+                    key={i}
+                    fill={
+                      d.hours > 8
+                        ? "oklch(0.7 0.22 20)"
+                        : d.hours > 5
+                          ? "oklch(0.82 0.17 75)"
+                          : "oklch(0.72 0.18 285)"
+                    }
+                  />
                 ))}
               </Bar>
             </BarChart>
@@ -162,8 +212,10 @@ function Workload() {
         </div>
         <div className="text-xs text-muted-foreground mt-3">
           <span className="inline-block size-2 rounded-sm bg-[oklch(0.72_0.18_285)] mr-1.5" /> ≤5h
-          <span className="inline-block size-2 rounded-sm bg-[oklch(0.82_0.17_75)] ml-3 mr-1.5" /> 5–8h
-          <span className="inline-block size-2 rounded-sm bg-[oklch(0.7_0.22_20)] ml-3 mr-1.5" /> Quá tải
+          <span className="inline-block size-2 rounded-sm bg-[oklch(0.82_0.17_75)] ml-3 mr-1.5" />{" "}
+          5–8h
+          <span className="inline-block size-2 rounded-sm bg-[oklch(0.7_0.22_20)] ml-3 mr-1.5" />{" "}
+          Quá tải
         </div>
       </div>
     </div>
@@ -173,7 +225,10 @@ function Workload() {
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="surface rounded-xl border p-4">
-      <div className="text-xs text-muted-foreground flex items-center gap-1.5">{icon}{label}</div>
+      <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+        {icon}
+        {label}
+      </div>
       <div className="text-2xl font-semibold mt-1">{value}</div>
     </div>
   );

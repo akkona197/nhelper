@@ -1,10 +1,22 @@
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
@@ -28,7 +40,15 @@ type Props = {
   onSaved: () => void;
 };
 
-export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, labels, onSaved }: Props) {
+export function TaskDialog({
+  open,
+  onOpenChange,
+  defaultDate,
+  task,
+  projects,
+  labels,
+  onSaved,
+}: Props) {
   const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -57,12 +77,21 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
       setReminder(task.reminder_minutes ?? "");
       setProjectId(task.project_id ?? "__none");
       // load labels for this task
-      supabase.from("task_labels").select("label_id").eq("task_id", task.id).then(({ data }) => {
-        setSelectedLabels((data ?? []).map((r) => r.label_id));
-      });
+      supabase
+        .from("task_labels")
+        .select("label_id")
+        .eq("task_id", task.id)
+        .then(({ data }) => {
+          setSelectedLabels((data ?? []).map((r) => r.label_id));
+        });
     } else {
-      setTitle(""); setDescription(""); setPriority("medium"); setEstimate(30);
-      setRecurrence("none"); setDays([]); setStartTime("");
+      setTitle("");
+      setDescription("");
+      setPriority("medium");
+      setEstimate(30);
+      setRecurrence("none");
+      setDays([]);
+      setStartTime("");
       setDeadline(defaultDate ? `${fmtDate(defaultDate)}T18:00` : "");
       setReminder("");
       setProjectId("__none");
@@ -79,9 +108,13 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
 
   async function handleSave() {
     if (!user) return;
-    if (!title.trim()) { toast.error("Cần tiêu đề"); return; }
+    if (!title.trim()) {
+      toast.error("Cần tiêu đề");
+      return;
+    }
     if (recurrence === "weekly" && days.length === 0) {
-      toast.error("Chọn ít nhất 1 thứ trong tuần"); return;
+      toast.error("Chọn ít nhất 1 thứ trong tuần");
+      return;
     }
     setBusy(true);
     const payload = {
@@ -100,10 +133,18 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
     let taskId = task?.id;
     if (task) {
       const { error } = await supabase.from("tasks").update(payload).eq("id", task.id);
-      if (error) { toast.error(error.message); setBusy(false); return; }
+      if (error) {
+        toast.error(error.message);
+        setBusy(false);
+        return;
+      }
     } else {
       const { data, error } = await supabase.from("tasks").insert(payload).select("id").single();
-      if (error) { toast.error(error.message); setBusy(false); return; }
+      if (error) {
+        toast.error(error.message);
+        setBusy(false);
+        return;
+      }
       taskId = data.id;
     }
 
@@ -111,22 +152,31 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
     if (taskId) {
       await supabase.from("task_labels").delete().eq("task_id", taskId);
       if (selectedLabels.length) {
-        await supabase.from("task_labels").insert(
-          selectedLabels.map((label_id) => ({ task_id: taskId!, label_id, user_id: user.id }))
-        );
+        await supabase
+          .from("task_labels")
+          .insert(
+            selectedLabels.map((label_id) => ({ task_id: taskId!, label_id, user_id: user.id })),
+          );
       }
     }
 
     // For one-off task: create an instance on its date
     if (recurrence === "none" && taskId) {
-      const date = deadline ? deadline.slice(0, 10) : (defaultDate ? fmtDate(defaultDate) : fmtDate(new Date()));
-      await supabase.from("task_instances").upsert({
-        user_id: user.id,
-        task_id: taskId,
-        scheduled_date: date,
-        scheduled_time: startTime ? `${startTime}:00` : null,
-        estimate_minutes: estimate,
-      }, { onConflict: "task_id,scheduled_date" });
+      const date = deadline
+        ? deadline.slice(0, 10)
+        : defaultDate
+          ? fmtDate(defaultDate)
+          : fmtDate(new Date());
+      await supabase.from("task_instances").upsert(
+        {
+          user_id: user.id,
+          task_id: taskId,
+          scheduled_date: date,
+          scheduled_time: startTime ? `${startTime}:00` : null,
+          estimate_minutes: estimate,
+        },
+        { onConflict: "task_id,scheduled_date" },
+      );
     }
 
     setBusy(false);
@@ -144,17 +194,27 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Tiêu đề</Label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ví dụ: Họp với khách hàng A" />
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ví dụ: Họp với khách hàng A"
+            />
           </div>
           <div className="space-y-2">
             <Label>Mô tả</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label>Dự án</Label>
               <Select value={projectId} onValueChange={setProjectId}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none">— Không có —</SelectItem>
                   {projects.map((p) => (
@@ -171,7 +231,9 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
             <div className="space-y-2">
               <Label>Độ ưu tiên</Label>
               <Select value={priority} onValueChange={(v) => setPriority(v as Priority)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="high">Cao</SelectItem>
                   <SelectItem value="medium">Trung bình</SelectItem>
@@ -210,12 +272,19 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label>Ước tính (phút)</Label>
-              <Input type="number" min={0} value={estimate} onChange={(e) => setEstimate(Number(e.target.value))} />
+              <Input
+                type="number"
+                min={0}
+                value={estimate}
+                onChange={(e) => setEstimate(Number(e.target.value))}
+              />
             </div>
             <div className="space-y-2">
               <Label>Lặp lại</Label>
               <Select value={recurrence} onValueChange={(v) => setRecurrence(v as Recurrence)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Không lặp (1 lần)</SelectItem>
                   <SelectItem value="daily">Hằng ngày</SelectItem>
@@ -249,20 +318,38 @@ export function TaskDialog({ open, onOpenChange, defaultDate, task, projects, la
             </div>
             <div className="space-y-2">
               <Label>Deadline</Label>
-              <Input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+              <Input
+                type="datetime-local"
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
+              />
               {recurrence !== "none" && (
-                <p className="text-[11px] text-muted-foreground">Hạn chót chung cho cả chuỗi lặp (tuỳ chọn).</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Hạn chót chung cho cả chuỗi lặp (tuỳ chọn).
+                </p>
               )}
             </div>
           </div>
           <div className="space-y-2">
             <Label>Nhắc trước (phút)</Label>
-            <Input type="number" min={0} value={reminder} onChange={(e) => setReminder(e.target.value === "" ? "" : Number(e.target.value))} placeholder="vd: 15" />
+            <Input
+              type="number"
+              min={0}
+              value={reminder}
+              onChange={(e) => setReminder(e.target.value === "" ? "" : Number(e.target.value))}
+              placeholder="vd: 15"
+            />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Huỷ</Button>
-          <Button onClick={handleSave} disabled={busy} className="grad-primary text-primary-foreground">
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Huỷ
+          </Button>
+          <Button
+            onClick={handleSave}
+            disabled={busy}
+            className="grad-primary text-primary-foreground"
+          >
             {busy ? "Đang lưu..." : "Lưu"}
           </Button>
         </DialogFooter>

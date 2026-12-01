@@ -103,7 +103,9 @@ function FeedbackPage() {
                 key={v}
                 onClick={() => setKind(v)}
                 className={`rounded-md border px-3 py-3 text-center transition-colors ${
-                  kind === v ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                  kind === v
+                    ? "border-primary bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Icon className="size-5 mx-auto mb-1" />
@@ -116,7 +118,11 @@ function FeedbackPage() {
 
         <div className="space-y-2">
           <Label>Tên của bạn</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên hiển thị" />
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Tên hiển thị"
+          />
         </div>
 
         <div className="space-y-2">
@@ -135,7 +141,11 @@ function FeedbackPage() {
         </div>
 
         <div className="flex justify-end">
-          <Button onClick={submit} disabled={sending || !message.trim()} className="gap-1.5 grad-primary text-primary-foreground">
+          <Button
+            onClick={submit}
+            disabled={sending || !message.trim()}
+            className="gap-1.5 grad-primary text-primary-foreground"
+          >
             <Send className="size-4" />
             {sending ? "Đang gửi..." : "Gửi góp ý"}
           </Button>

@@ -80,8 +80,8 @@ export function RichEditor({ value, onChange, placeholder, minHeight = 200, auto
                 if (url) {
                   view.dispatch(
                     view.state.tr.replaceSelectionWith(
-                      view.state.schema.nodes.image.create({ src: url })
-                    )
+                      view.state.schema.nodes.image.create({ src: url }),
+                    ),
                   );
                 }
               })();
@@ -155,30 +155,62 @@ function Toolbar({ editor, onPickImage }: { editor: Editor; onPickImage: () => v
 
   return (
     <div className="flex items-center gap-0.5 border-b border-border px-1.5 py-1 bg-secondary/30 flex-wrap">
-      <Btn title="Đậm (Ctrl+B)" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
+      <Btn
+        title="Đậm (Ctrl+B)"
+        active={editor.isActive("bold")}
+        onClick={() => editor.chain().focus().toggleBold().run()}
+      >
         <Bold className="size-3.5" />
       </Btn>
-      <Btn title="Nghiêng (Ctrl+I)" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
+      <Btn
+        title="Nghiêng (Ctrl+I)"
+        active={editor.isActive("italic")}
+        onClick={() => editor.chain().focus().toggleItalic().run()}
+      >
         <Italic className="size-3.5" />
       </Btn>
-      <Btn title="Gạch ngang" active={editor.isActive("strike")} onClick={() => editor.chain().focus().toggleStrike().run()}>
+      <Btn
+        title="Gạch ngang"
+        active={editor.isActive("strike")}
+        onClick={() => editor.chain().focus().toggleStrike().run()}
+      >
         <Strikethrough className="size-3.5" />
       </Btn>
       <div className="w-px h-4 bg-border mx-1" />
-      <Btn title="Tiêu đề lớn" active={editor.isActive("heading", { level: 1 })} onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>
+      <Btn
+        title="Tiêu đề lớn"
+        active={editor.isActive("heading", { level: 1 })}
+        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+      >
         <Heading1 className="size-3.5" />
       </Btn>
-      <Btn title="Tiêu đề nhỏ" active={editor.isActive("heading", { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>
+      <Btn
+        title="Tiêu đề nhỏ"
+        active={editor.isActive("heading", { level: 2 })}
+        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+      >
         <Heading2 className="size-3.5" />
       </Btn>
       <div className="w-px h-4 bg-border mx-1" />
-      <Btn title="Bullet list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+      <Btn
+        title="Bullet list"
+        active={editor.isActive("bulletList")}
+        onClick={() => editor.chain().focus().toggleBulletList().run()}
+      >
         <List className="size-3.5" />
       </Btn>
-      <Btn title="Danh sách số" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+      <Btn
+        title="Danh sách số"
+        active={editor.isActive("orderedList")}
+        onClick={() => editor.chain().focus().toggleOrderedList().run()}
+      >
         <ListOrdered className="size-3.5" />
       </Btn>
-      <Btn title="Trích dẫn" active={editor.isActive("blockquote")} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
+      <Btn
+        title="Trích dẫn"
+        active={editor.isActive("blockquote")}
+        onClick={() => editor.chain().focus().toggleBlockquote().run()}
+      >
         <Quote className="size-3.5" />
       </Btn>
       <div className="w-px h-4 bg-border mx-1" />

@@ -3,7 +3,19 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { usePreferences, type Theme, type FontSize, type BackgroundId, BG_PRESETS, FONTS, ACCENTS, TEXT_COLORS, MASCOT_SIZES, THEMES, ANIM_BG_PREVIEW } from "@/context/PreferencesContext";
+import {
+  usePreferences,
+  type Theme,
+  type FontSize,
+  type BackgroundId,
+  BG_PRESETS,
+  FONTS,
+  ACCENTS,
+  TEXT_COLORS,
+  MASCOT_SIZES,
+  THEMES,
+  ANIM_BG_PREVIEW,
+} from "@/context/PreferencesContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,7 +60,10 @@ function ProfilePage() {
       .eq("user_id", user.id);
     setBusy(false);
     if (error) toast.error(error.message);
-    else { toast.success("Đã lưu"); refreshProfile(); }
+    else {
+      toast.success("Đã lưu");
+      refreshProfile();
+    }
   }
 
   async function onPickFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -94,7 +109,10 @@ function ProfilePage() {
       .eq("user_id", user.id);
     setUploading(false);
     if (dbErr) toast.error(dbErr.message);
-    else { toast.success("Đã cập nhật ảnh đại diện"); refreshProfile(); }
+    else {
+      toast.success("Đã cập nhật ảnh đại diện");
+      refreshProfile();
+    }
   }
 
   const initial = (name || user?.email || "?").charAt(0).toUpperCase();
@@ -107,7 +125,9 @@ function ProfilePage() {
           <div className="relative">
             <Avatar className="size-20">
               {avatar && <AvatarImage src={avatar} />}
-              <AvatarFallback className="bg-primary/20 text-primary text-xl">{initial}</AvatarFallback>
+              <AvatarFallback className="bg-primary/20 text-primary text-xl">
+                {initial}
+              </AvatarFallback>
             </Avatar>
             {uploading && (
               <div className="absolute inset-0 rounded-full bg-background/70 flex items-center justify-center">
@@ -117,7 +137,9 @@ function ProfilePage() {
           </div>
           <div className="flex-1">
             <div className="font-medium">{user?.email}</div>
-            <div className="text-xs text-muted-foreground mb-2">User ID: {user?.id.slice(0, 8)}...</div>
+            <div className="text-xs text-muted-foreground mb-2">
+              User ID: {user?.id.slice(0, 8)}...
+            </div>
             <input
               ref={fileRef}
               type="file"
@@ -142,8 +164,14 @@ function ProfilePage() {
         </div>
         <div className="space-y-2">
           <Label>URL ảnh đại diện / Logo</Label>
-          <Input value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="https://..." />
-          <p className="text-xs text-muted-foreground">Tự cập nhật khi bạn tải ảnh lên. Ảnh này cũng dùng làm logo ở thanh bên trái.</p>
+          <Input
+            value={avatar}
+            onChange={(e) => setAvatar(e.target.value)}
+            placeholder="https://..."
+          />
+          <p className="text-xs text-muted-foreground">
+            Tự cập nhật khi bạn tải ảnh lên. Ảnh này cũng dùng làm logo ở thanh bên trái.
+          </p>
         </div>
         <div className="flex justify-end">
           <Button onClick={save} disabled={busy} className="grad-primary text-primary-foreground">
@@ -157,12 +185,31 @@ function ProfilePage() {
   );
 }
 
-
 function PreferencesCard() {
   const { user } = useAuth();
   const {
-    theme, fontSize, fontFamily, accent, textColor, themePack, glass, mascotOn, mascotSize, background, backgroundUrl,
-    setTheme, setFontSize, setFontFamily, setAccent, setTextColor, setThemePack, setGlass, setMascotOn, setMascotSize, setBackground, setBackgroundUrl,
+    theme,
+    fontSize,
+    fontFamily,
+    accent,
+    textColor,
+    themePack,
+    glass,
+    mascotOn,
+    mascotSize,
+    background,
+    backgroundUrl,
+    setTheme,
+    setFontSize,
+    setFontFamily,
+    setAccent,
+    setTextColor,
+    setThemePack,
+    setGlass,
+    setMascotOn,
+    setMascotSize,
+    setBackground,
+    setBackgroundUrl,
   } = usePreferences();
 
   function applyTheme(key: string) {
@@ -207,9 +254,16 @@ function PreferencesCard() {
     setBgUploading(true);
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
     const path = `${user.id}/background-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { upsert: true, contentType: file.type });
-    if (upErr) { setBgUploading(false); return toast.error(upErr.message); }
-    const { data: signed, error: sErr } = await supabase.storage.from("avatars").createSignedUrl(path, 60 * 60 * 24 * 365);
+    const { error: upErr } = await supabase.storage
+      .from("avatars")
+      .upload(path, file, { upsert: true, contentType: file.type });
+    if (upErr) {
+      setBgUploading(false);
+      return toast.error(upErr.message);
+    }
+    const { data: signed, error: sErr } = await supabase.storage
+      .from("avatars")
+      .createSignedUrl(path, 60 * 60 * 24 * 365);
     setBgUploading(false);
     if (sErr || !signed) return toast.error(sErr?.message ?? "Không tạo được URL");
     setBackgroundUrl(signed.signedUrl);
@@ -228,14 +282,19 @@ function PreferencesCard() {
               key={k}
               onClick={() => applyTheme(k)}
               className={`rounded-md border px-4 py-3 text-sm font-medium transition-colors ${
-                themePack === k ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                themePack === k
+                  ? "border-primary bg-primary/10 text-foreground"
+                  : "border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">Chọn chủ đề để đổi đồng bộ màu nhấn, nền và hoạ tiết. Bạn vẫn tinh chỉnh thêm bên dưới được.</p>
+        <p className="text-xs text-muted-foreground">
+          Chọn chủ đề để đổi đồng bộ màu nhấn, nền và hoạ tiết. Bạn vẫn tinh chỉnh thêm bên dưới
+          được.
+        </p>
       </div>
       <div className="space-y-2">
         <Label>Giao diện</Label>
@@ -245,7 +304,9 @@ function PreferencesCard() {
               key={v}
               onClick={() => setTheme(v)}
               className={`flex-1 flex items-center justify-center gap-2 rounded-md border px-4 py-3 text-sm transition-colors ${
-                theme === v ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                theme === v
+                  ? "border-primary bg-primary/10 text-foreground"
+                  : "border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="size-4" />
@@ -262,7 +323,9 @@ function PreferencesCard() {
               key={v}
               onClick={() => setFontSize(v)}
               className={`flex-1 rounded-md border px-4 py-3 transition-colors ${
-                fontSize === v ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                fontSize === v
+                  ? "border-primary bg-primary/10 text-foreground"
+                  : "border-border text-muted-foreground hover:text-foreground"
               }`}
             >
               <div className="text-sm font-medium">{label}</div>
@@ -279,7 +342,9 @@ function PreferencesCard() {
               key={k}
               onClick={() => setFontFamily(k)}
               className={`rounded-md border px-3 py-2.5 text-left transition-colors ${
-                fontFamily === k ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                fontFamily === k
+                  ? "border-primary bg-primary/10 text-foreground"
+                  : "border-border text-muted-foreground hover:text-foreground"
               }`}
               style={{ fontFamily: f.stack }}
               title={f.label}
@@ -299,7 +364,9 @@ function PreferencesCard() {
               onClick={() => setAccent(k)}
               title={a.label}
               className={`size-8 rounded-full border transition-transform hover:scale-110 ${
-                accent === k ? "ring-2 ring-offset-2 ring-offset-background ring-primary" : "border-black/10"
+                accent === k
+                  ? "ring-2 ring-offset-2 ring-offset-background ring-primary"
+                  : "border-black/10"
               }`}
               style={{ background: a.swatch }}
             />
@@ -315,9 +382,14 @@ function PreferencesCard() {
               onClick={() => setTextColor(k)}
               title={c.label}
               className={`size-8 rounded-full border grid place-items-center text-xs font-bold transition-transform hover:scale-110 ${
-                textColor === k ? "ring-2 ring-offset-2 ring-offset-background ring-primary" : "border-black/10"
+                textColor === k
+                  ? "ring-2 ring-offset-2 ring-offset-background ring-primary"
+                  : "border-black/10"
               }`}
-              style={{ background: c.swatch, color: k === "white" || k === "default" ? "#111" : "#fff" }}
+              style={{
+                background: c.swatch,
+                color: k === "white" || k === "default" ? "#111" : "#fff",
+              }}
             >
               A
             </button>
@@ -329,15 +401,23 @@ function PreferencesCard() {
         <button
           onClick={() => setGlass(!glass)}
           className={`w-full flex items-center justify-between rounded-md border px-4 py-3 text-sm transition-colors ${
-            glass ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+            glass
+              ? "border-primary bg-primary/10 text-foreground"
+              : "border-border text-muted-foreground hover:text-foreground"
           }`}
         >
           <span className="flex flex-col items-start">
             <span className="font-medium">Trong suốt (kính mờ)</span>
-            <span className="text-xs opacity-70">Panel mờ để nhìn xuyên thấy hình nền — đẹp nhất khi dùng cùng nền động/ảnh.</span>
+            <span className="text-xs opacity-70">
+              Panel mờ để nhìn xuyên thấy hình nền — đẹp nhất khi dùng cùng nền động/ảnh.
+            </span>
           </span>
-          <span className={`shrink-0 ml-3 inline-flex h-6 w-11 items-center rounded-full transition-colors ${glass ? "bg-primary" : "bg-muted-foreground/30"}`}>
-            <span className={`inline-block size-5 rounded-full bg-white transition-transform ${glass ? "translate-x-5" : "translate-x-0.5"}`} />
+          <span
+            className={`shrink-0 ml-3 inline-flex h-6 w-11 items-center rounded-full transition-colors ${glass ? "bg-primary" : "bg-muted-foreground/30"}`}
+          >
+            <span
+              className={`inline-block size-5 rounded-full bg-white transition-transform ${glass ? "translate-x-5" : "translate-x-0.5"}`}
+            />
           </span>
         </button>
       </div>
@@ -346,15 +426,23 @@ function PreferencesCard() {
         <button
           onClick={() => setMascotOn(!mascotOn)}
           className={`w-full flex items-center justify-between rounded-md border px-4 py-3 text-sm transition-colors ${
-            mascotOn ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+            mascotOn
+              ? "border-primary bg-primary/10 text-foreground"
+              : "border-border text-muted-foreground hover:text-foreground"
           }`}
         >
           <span className="flex flex-col items-start">
             <span className="font-medium">Hiện Bé Lúa</span>
-            <span className="text-xs opacity-70">Bạn túi lúa nhắc uống nước, vươn vai... và cổ vũ khi bạn xong việc.</span>
+            <span className="text-xs opacity-70">
+              Bạn túi lúa nhắc uống nước, vươn vai... và cổ vũ khi bạn xong việc.
+            </span>
           </span>
-          <span className={`shrink-0 ml-3 inline-flex h-6 w-11 items-center rounded-full transition-colors ${mascotOn ? "bg-primary" : "bg-muted-foreground/30"}`}>
-            <span className={`inline-block size-5 rounded-full bg-white transition-transform ${mascotOn ? "translate-x-5" : "translate-x-0.5"}`} />
+          <span
+            className={`shrink-0 ml-3 inline-flex h-6 w-11 items-center rounded-full transition-colors ${mascotOn ? "bg-primary" : "bg-muted-foreground/30"}`}
+          >
+            <span
+              className={`inline-block size-5 rounded-full bg-white transition-transform ${mascotOn ? "translate-x-5" : "translate-x-0.5"}`}
+            />
           </span>
         </button>
         {mascotOn && (
@@ -365,7 +453,9 @@ function PreferencesCard() {
                   key={k}
                   onClick={() => setMascotSize(k)}
                   className={`flex-1 rounded-md border px-3 py-2 text-sm transition-colors ${
-                    mascotSize === k ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
+                    mascotSize === k
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {s.label}
@@ -389,7 +479,9 @@ function PreferencesCard() {
               key={v}
               onClick={() => setBackground(v)}
               className={`rounded-md border overflow-hidden transition-all ${
-                background === v ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary/50"
+                background === v
+                  ? "border-primary ring-2 ring-primary/40"
+                  : "border-border hover:border-primary/50"
               }`}
               title={label}
             >
@@ -400,13 +492,23 @@ function PreferencesCard() {
           <button
             onClick={() => backgroundUrl && setBackground("custom")}
             className={`rounded-md border overflow-hidden transition-all ${
-              background === "custom" ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-primary/50"
+              background === "custom"
+                ? "border-primary ring-2 ring-primary/40"
+                : "border-border hover:border-primary/50"
             }`}
             title="Tùy chỉnh"
           >
             <div
               className="h-14 w-full flex items-center justify-center bg-muted"
-              style={backgroundUrl ? { backgroundImage: `url("${backgroundUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+              style={
+                backgroundUrl
+                  ? {
+                      backgroundImage: `url("${backgroundUrl}")`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }
+                  : undefined
+              }
             >
               {!backgroundUrl && <ImageIcon className="size-4 text-muted-foreground" />}
             </div>
@@ -414,9 +516,24 @@ function PreferencesCard() {
           </button>
         </div>
         <div className="flex gap-2 items-center pt-1">
-          <input ref={bgFileRef} type="file" accept="image/*" className="hidden" onChange={onPickBg} />
-          <Button variant="outline" size="sm" onClick={() => bgFileRef.current?.click()} disabled={bgUploading}>
-            {bgUploading ? <Loader2 className="size-3.5 mr-1.5 animate-spin" /> : <Upload className="size-3.5 mr-1.5" />}
+          <input
+            ref={bgFileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={onPickBg}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => bgFileRef.current?.click()}
+            disabled={bgUploading}
+          >
+            {bgUploading ? (
+              <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+            ) : (
+              <Upload className="size-3.5 mr-1.5" />
+            )}
             {bgUploading ? "Đang tải..." : "Tải ảnh nền"}
           </Button>
           <Input

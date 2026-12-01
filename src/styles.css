@@ -108,7 +108,8 @@
   /* Reusable design tokens */
   --gradient-primary: linear-gradient(135deg, oklch(0.72 0.18 285), oklch(0.78 0.16 215));
   --gradient-surface: linear-gradient(180deg, oklch(0.2 0.02 270), oklch(0.16 0.018 270));
-  --shadow-glow: 0 0 0 1px oklch(0.72 0.18 285 / 0.25), 0 12px 40px -12px oklch(0.72 0.18 285 / 0.55);
+  --shadow-glow:
+    0 0 0 1px oklch(0.72 0.18 285 / 0.25), 0 12px 40px -12px oklch(0.72 0.18 285 / 0.55);
   --shadow-card: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 8px 24px -12px oklch(0 0 0 / 0.6);
 }
 
@@ -166,9 +167,10 @@
   /* Nền nền tảng để trên HTML; BODY trong suốt để lớp #mt-bg (z-index:-1) hiện ra
      (nếu body có nền đục sẽ vẽ đè lên #mt-bg khiến chọn hình nền không thấy đổi). */
   html {
-    background: radial-gradient(1200px 600px at 80% -10%, oklch(0.72 0.18 285 / 0.12), transparent 60%),
-                radial-gradient(800px 400px at -10% 110%, oklch(0.78 0.16 215 / 0.1), transparent 60%),
-                var(--color-background);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, oklch(0.72 0.18 285 / 0.12), transparent 60%),
+      radial-gradient(800px 400px at -10% 110%, oklch(0.78 0.16 215 / 0.1), transparent 60%),
+      var(--color-background);
   }
   body {
     background: transparent;
@@ -177,19 +179,38 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .font-mono { font-family: var(--font-mono); }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
 
   /* Custom scrollbar */
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: oklch(0.3 0.02 270); border-radius: 8px; }
-  ::-webkit-scrollbar-thumb:hover { background: oklch(0.4 0.03 270); }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.3 0.02 270);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.4 0.03 270);
+  }
 }
 
 @layer utilities {
-  .glow { box-shadow: var(--shadow-glow); }
-  .surface { background: var(--gradient-surface); box-shadow: var(--shadow-card); }
-  .grad-primary { background: var(--gradient-primary); }
+  .glow {
+    box-shadow: var(--shadow-glow);
+  }
+  .surface {
+    background: var(--gradient-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .grad-primary {
+    background: var(--gradient-primary);
+  }
   .text-grad {
     background: var(--gradient-primary);
     -webkit-background-clip: text;
@@ -200,16 +221,77 @@
 
 /* ===== Background động (cá nhân hóa trong Hồ sơ) =====
    Áp lên lớp #mt-bg (div cố định thật sự) để animation luôn chạy tin cậy. */
-#mt-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#mt-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
 
-@keyframes bgHoloShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-@keyframes bgNebulaShift { 0% { background-position: 0% 0%, 100% 100%; } 50% { background-position: 100% 60%, 0% 40%; } 100% { background-position: 0% 0%, 100% 100%; } }
-@keyframes bgWavesShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
-@keyframes bgHoloPastel { 0% { background-position: 0% 50%, 0% 50%; } 50% { background-position: 100% 50%, 100% 35%; } 100% { background-position: 0% 50%, 0% 50%; } }
+@keyframes bgHoloShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+@keyframes bgNebulaShift {
+  0% {
+    background-position:
+      0% 0%,
+      100% 100%;
+  }
+  50% {
+    background-position:
+      100% 60%,
+      0% 40%;
+  }
+  100% {
+    background-position:
+      0% 0%,
+      100% 100%;
+  }
+}
+@keyframes bgWavesShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+@keyframes bgHoloPastel {
+  0% {
+    background-position:
+      0% 50%,
+      0% 50%;
+  }
+  50% {
+    background-position:
+      100% 50%,
+      100% 35%;
+  }
+  100% {
+    background-position:
+      0% 50%,
+      0% 50%;
+  }
+}
 
 #mt-bg.bg-anim-hologram {
   background-color: var(--color-background);
-  background-image: linear-gradient(125deg, oklch(0.62 0.22 285 / 0.55), oklch(0.64 0.18 215 / 0.5), oklch(0.64 0.22 340 / 0.5), oklch(0.64 0.18 195 / 0.5), oklch(0.62 0.22 285 / 0.55));
+  background-image: linear-gradient(
+    125deg,
+    oklch(0.62 0.22 285 / 0.55),
+    oklch(0.64 0.18 215 / 0.5),
+    oklch(0.64 0.22 340 / 0.5),
+    oklch(0.64 0.18 195 / 0.5),
+    oklch(0.62 0.22 285 / 0.55)
+  );
   background-size: 320% 320%;
   animation: bgHoloShift 9s ease-in-out infinite;
 }
@@ -218,12 +300,19 @@
   background-image:
     radial-gradient(700px 500px at 20% 20%, oklch(0.68 0.2 300 / 0.42), transparent 60%),
     radial-gradient(800px 600px at 80% 80%, oklch(0.68 0.18 215 / 0.38), transparent 60%);
-  background-size: 200% 200%, 220% 220%;
+  background-size:
+    200% 200%,
+    220% 220%;
   animation: bgNebulaShift 13s ease-in-out infinite;
 }
 #mt-bg.bg-anim-waves {
   background-color: var(--color-background);
-  background-image: linear-gradient(60deg, oklch(0.55 0.17 250 / 0.5), oklch(0.62 0.16 190 / 0.42), oklch(0.55 0.17 250 / 0.5));
+  background-image: linear-gradient(
+    60deg,
+    oklch(0.55 0.17 250 / 0.5),
+    oklch(0.62 0.16 190 / 0.42),
+    oklch(0.55 0.17 250 / 0.5)
+  );
   background-size: 200% 200%;
   animation: bgWavesShift 7s linear infinite;
 }
@@ -231,20 +320,69 @@
   background-image:
     radial-gradient(70% 60% at 30% 25%, rgba(255, 255, 255, 0.55), transparent 60%),
     linear-gradient(115deg, #ffd1dc, #c8f7e0, #d5c9ff, #ffe6c7, #c7e9ff, #ffd1f0, #b5e8ff, #ffd1dc);
-  background-size: 220% 220%, 400% 400%;
+  background-size:
+    220% 220%,
+    400% 400%;
   animation: bgHoloPastel 12s ease-in-out infinite;
 }
 
 /* Nền động là do người dùng chủ động chọn -> luôn cho chạy (không tắt theo reduced-motion). */
 
 /* Linh vật Bé Lúa */
-@keyframes mascotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.mascot-float { animation: mascotFloat 4s ease-in-out infinite; }
-@keyframes mascotJump { 0% { transform: translateY(0); } 30% { transform: translateY(-20px) scale(1.04); } 55% { transform: translateY(0); } 72% { transform: translateY(-9px); } 100% { transform: translateY(0); } }
-.mascot-jump { animation: mascotJump 0.7s ease; }
-@keyframes mascotWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
-.mascot-wiggle { animation: mascotWiggle 0.8s ease; }
-@media (prefers-reduced-motion: reduce) { .mascot-float, .mascot-jump, .mascot-wiggle { animation: none; } }
+@keyframes mascotFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.mascot-float {
+  animation: mascotFloat 4s ease-in-out infinite;
+}
+@keyframes mascotJump {
+  0% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-20px) scale(1.04);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  72% {
+    transform: translateY(-9px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.mascot-jump {
+  animation: mascotJump 0.7s ease;
+}
+@keyframes mascotWiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+.mascot-wiggle {
+  animation: mascotWiggle 0.8s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-float,
+  .mascot-jump,
+  .mascot-wiggle {
+    animation: none;
+  }
+}
 
 /* ===== Chủ đề Việt Nam (đỏ trầm - chữ kem - nhấn vàng gold) ===== */
 /* Bảng màu trọn bộ để chữ luôn rõ trên nền đỏ */
@@ -252,20 +390,20 @@
   --background: oklch(0.33 0.14 27);
   --foreground: oklch(0.97 0.02 92);
 
-  --card: oklch(0.30 0.13 27);
+  --card: oklch(0.3 0.13 27);
   --card-foreground: oklch(0.97 0.02 92);
   --popover: oklch(0.28 0.12 27);
   --popover-foreground: oklch(0.97 0.02 92);
 
-  --primary: oklch(0.86 0.18 95);            /* vàng gold */
-  --primary-foreground: oklch(0.30 0.13 27);
+  --primary: oklch(0.86 0.18 95); /* vàng gold */
+  --primary-foreground: oklch(0.3 0.13 27);
 
   --secondary: oklch(0.38 0.13 28);
   --secondary-foreground: oklch(0.98 0.02 92);
   --muted: oklch(0.38 0.11 27);
   --muted-foreground: oklch(0.88 0.06 94);
   --accent: oklch(0.86 0.18 95);
-  --accent-foreground: oklch(0.30 0.13 27);
+  --accent-foreground: oklch(0.3 0.13 27);
 
   --border: oklch(0.86 0.14 92 / 0.28);
   --input: oklch(0.36 0.11 27);
@@ -274,7 +412,7 @@
   --sidebar: oklch(0.29 0.13 27);
   --sidebar-foreground: oklch(0.97 0.02 92);
   --sidebar-primary: oklch(0.86 0.18 95);
-  --sidebar-primary-foreground: oklch(0.30 0.13 27);
+  --sidebar-primary-foreground: oklch(0.3 0.13 27);
   --sidebar-accent: oklch(0.41 0.14 28);
   --sidebar-accent-foreground: oklch(0.99 0.02 94);
   --sidebar-border: oklch(0.86 0.14 92 / 0.25);
@@ -284,14 +422,34 @@
   --gradient-surface: linear-gradient(180deg, oklch(0.31 0.13 27), oklch(0.26 0.12 26));
 }
 
-@keyframes vnShimmer { 0%, 100% { background-position: 0 0, 0 0, 50% 0%, 50% 0%; } 50% { background-position: 22px 22px, -22px 22px, 50% 100%, 50% 20%; } }
+@keyframes vnShimmer {
+  0%,
+  100% {
+    background-position:
+      0 0,
+      0 0,
+      50% 0%,
+      50% 0%;
+  }
+  50% {
+    background-position:
+      22px 22px,
+      -22px 22px,
+      50% 100%,
+      50% 20%;
+  }
+}
 #mt-bg.bg-theme-vietnam {
   background-image:
     repeating-linear-gradient(45deg, oklch(0.86 0.18 95 / 0.06) 0 1.5px, transparent 1.5px 22px),
     repeating-linear-gradient(-45deg, oklch(0.86 0.18 95 / 0.06) 0 1.5px, transparent 1.5px 22px),
     radial-gradient(56% 42% at 50% 42%, oklch(0.9 0.17 96 / 0.5), transparent 60%),
     linear-gradient(160deg, oklch(0.5 0.21 28), oklch(0.4 0.2 26) 55%, oklch(0.32 0.17 25));
-  background-size: 44px 44px, 44px 44px, 100% 140%, 100% 140%;
+  background-size:
+    44px 44px,
+    44px 44px,
+    100% 140%,
+    100% 140%;
   animation: vnShimmer 14s ease-in-out infinite;
 }
 
@@ -322,4 +480,6 @@
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
 }
 /* Thẻ/khung nhỏ trong app cũng mờ nhẹ để thấy nền xuyên qua */
-.theme-glass .bg-card\/60 { background: color-mix(in oklab, var(--color-card), transparent 55%); }
+.theme-glass .bg-card\/60 {
+  background: color-mix(in oklab, var(--color-card), transparent 55%);
+}

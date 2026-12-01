@@ -21,13 +21,18 @@ export function useReminders() {
       .channel(`notif-${user.id}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${user.id}`,
+        },
         (payload) => {
           const n = payload.new as { id: string; title: string; body: string | null };
           if (seenNotif.current.has(n.id)) return;
           seenNotif.current.add(n.id);
           toast(n.title, { description: n.body ?? undefined, duration: 6000 });
-        }
+        },
       )
       .subscribe();
     return () => {
@@ -84,7 +89,9 @@ export function useReminders() {
             const [hh, mm] = t.split(":").map(Number);
             const when = new Date(d);
             when.setHours(hh, mm, 0, 0);
-            const inst = instances.find((i) => i.task_id === task.id && i.scheduled_date === fmtDate(d));
+            const inst = instances.find(
+              (i) => i.task_id === task.id && i.scheduled_date === fmtDate(d),
+            );
             checks.push({ task, when, key: `${task.id}:${fmtDate(d)}`, instance: inst });
           });
         } else if (task.deadline) {

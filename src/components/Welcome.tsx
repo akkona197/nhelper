@@ -36,7 +36,10 @@ export function Welcome() {
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200" onClick={startTour} />
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+        onClick={startTour}
+      />
       <div className="relative w-full max-w-md rounded-2xl border bg-card text-card-foreground shadow-2xl p-6 text-center animate-in fade-in zoom-in-95 duration-300">
         <button
           onClick={startTour}
@@ -46,13 +49,19 @@ export function Welcome() {
           <X className="size-4" />
         </button>
 
-        <img src={beLuaImg} alt="Bé Lúa" draggable={false} className="w-24 h-24 mx-auto drop-shadow-lg pointer-events-none" />
+        <img
+          src={beLuaImg}
+          alt="Bé Lúa"
+          draggable={false}
+          className="w-24 h-24 mx-auto drop-shadow-lg pointer-events-none"
+        />
 
         <h2 className="mt-2 text-xl font-bold tracking-tight">Chào bạn! Mình là Bé Lúa 🌾</h2>
         <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Bạn là một trong những <span className="font-semibold text-foreground">người đầu tiên</span> trải nghiệm{" "}
-          <span className="font-semibold text-foreground">Master Task</span>! 🎉 Sản phẩm đang trong giai đoạn hoàn thiện,
-          nên mọi góp ý của bạn đều cực kỳ quý giá với tụi mình.
+          Bạn là một trong những{" "}
+          <span className="font-semibold text-foreground">người đầu tiên</span> trải nghiệm{" "}
+          <span className="font-semibold text-foreground">Master Task</span>! 🎉 Sản phẩm đang trong
+          giai đoạn hoàn thiện, nên mọi góp ý của bạn đều cực kỳ quý giá với tụi mình.
         </p>
 
         <button

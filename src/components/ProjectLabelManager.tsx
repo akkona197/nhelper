@@ -8,7 +8,16 @@ import { toast } from "sonner";
 import { Trash2, Plus, Folder, Tag } from "lucide-react";
 import type { LabelRow, ProjectRow } from "@/lib/scheduling";
 
-const COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4", "#a855f7", "#ec4899", "#64748b"];
+const COLORS = [
+  "#6366f1",
+  "#22c55e",
+  "#f59e0b",
+  "#ef4444",
+  "#06b6d4",
+  "#a855f7",
+  "#ec4899",
+  "#64748b",
+];
 
 type Props = {
   open: boolean;
@@ -41,7 +50,9 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
 
   async function addProject() {
     if (!user || !pName.trim()) return;
-    const { error } = await supabase.from("projects").insert({ user_id: user.id, name: pName.trim(), color: pColor });
+    const { error } = await supabase
+      .from("projects")
+      .insert({ user_id: user.id, name: pName.trim(), color: pColor });
     if (error) return toast.error(error.message);
     setPName("");
     reload();
@@ -50,7 +61,9 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
 
   async function addLabel() {
     if (!user || !lName.trim()) return;
-    const { error } = await supabase.from("labels").insert({ user_id: user.id, name: lName.trim(), color: lColor });
+    const { error } = await supabase
+      .from("labels")
+      .insert({ user_id: user.id, name: lName.trim(), color: lColor });
     if (error) return toast.error(error.message);
     setLName("");
     reload();
@@ -83,7 +96,11 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
               <Folder className="size-4" /> Dự án
             </div>
             <div className="flex gap-2 mb-2">
-              <Input placeholder="Tên dự án..." value={pName} onChange={(e) => setPName(e.target.value)} />
+              <Input
+                placeholder="Tên dự án..."
+                value={pName}
+                onChange={(e) => setPName(e.target.value)}
+              />
               <ColorPicker value={pColor} onChange={setPColor} />
               <Button size="sm" onClick={addProject}>
                 <Plus className="size-3.5" />
@@ -91,15 +108,23 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
             </div>
             <div className="space-y-1">
               {projects.map((p) => (
-                <div key={p.id} className="flex items-center gap-2 px-2 py-1.5 rounded border border-border/50">
+                <div
+                  key={p.id}
+                  className="flex items-center gap-2 px-2 py-1.5 rounded border border-border/50"
+                >
                   <span className="size-3 rounded-full shrink-0" style={{ background: p.color }} />
                   <span className="text-sm flex-1">{p.name}</span>
-                  <button onClick={() => delProject(p.id)} className="text-muted-foreground hover:text-destructive">
+                  <button
+                    onClick={() => delProject(p.id)}
+                    className="text-muted-foreground hover:text-destructive"
+                  >
                     <Trash2 className="size-3.5" />
                   </button>
                 </div>
               ))}
-              {projects.length === 0 && <div className="text-xs text-muted-foreground italic">Chưa có dự án</div>}
+              {projects.length === 0 && (
+                <div className="text-xs text-muted-foreground italic">Chưa có dự án</div>
+              )}
             </div>
           </section>
 
@@ -108,7 +133,11 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
               <Tag className="size-4" /> Nhãn
             </div>
             <div className="flex gap-2 mb-2">
-              <Input placeholder="Tên nhãn..." value={lName} onChange={(e) => setLName(e.target.value)} />
+              <Input
+                placeholder="Tên nhãn..."
+                value={lName}
+                onChange={(e) => setLName(e.target.value)}
+              />
               <ColorPicker value={lColor} onChange={setLColor} />
               <Button size="sm" onClick={addLabel}>
                 <Plus className="size-3.5" />
@@ -127,7 +156,9 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
                   </button>
                 </div>
               ))}
-              {labels.length === 0 && <div className="text-xs text-muted-foreground italic">Chưa có nhãn</div>}
+              {labels.length === 0 && (
+                <div className="text-xs text-muted-foreground italic">Chưa có nhãn</div>
+              )}
             </div>
           </section>
         </div>

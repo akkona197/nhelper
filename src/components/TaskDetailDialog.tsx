@@ -32,7 +32,10 @@ export function TaskDetailDialog({ open, onOpenChange, task, onSaved }: Props) {
   async function flush(val: string) {
     if (!task || val === lastSaved.current) return;
     setStatus("saving");
-    const { error } = await supabase.from("tasks").update({ instructions: val || null } as never).eq("id", task.id);
+    const { error } = await supabase
+      .from("tasks")
+      .update({ instructions: val || null } as never)
+      .eq("id", task.id);
     if (!error) {
       lastSaved.current = val;
       setStatus("saved");

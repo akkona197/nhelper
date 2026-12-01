@@ -4,8 +4,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
@@ -28,10 +27,10 @@ serve(async (req) => {
 
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
     if (!ANTHROPIC_API_KEY) {
-      return new Response(
-        JSON.stringify({ error: "ANTHROPIC_API_KEY chua duoc cau hinh" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY chua duoc cau hinh" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const referenceTime = now || new Date().toISOString();
@@ -84,13 +83,7 @@ Output:
               estimate_minutes: { type: "number" },
               deadline: { type: ["string", "null"] },
             },
-            required: [
-              "title",
-              "description",
-              "priority",
-              "estimate_minutes",
-              "deadline",
-            ],
+            required: ["title", "description", "priority", "estimate_minutes", "deadline"],
             additionalProperties: false,
           },
         },
@@ -138,10 +131,10 @@ Output:
 
     if (data?.stop_reason === "refusal") {
       console.error("Anthropic refusal", JSON.stringify(data?.stop_details));
-      return new Response(
-        JSON.stringify({ error: "AI tu choi xu ly noi dung nay" }),
-        { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ error: "AI tu choi xu ly noi dung nay" }), {
+        status: 422,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // Structured outputs tra JSON trong text block.

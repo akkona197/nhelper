@@ -61,7 +61,9 @@ function NotifPage() {
     setItems(deduped);
     if (dupIds.length) await supabase.from("notifications").delete().in("id", dupIds);
   }
-  useEffect(() => { reload(); }, [user]);
+  useEffect(() => {
+    reload();
+  }, [user]);
 
   async function markRead(id: string) {
     await supabase.from("notifications").update({ is_read: true }).eq("id", id);
@@ -102,8 +104,12 @@ function NotifPage() {
               <BellOff className="size-4 mr-1.5" /> Bật notification
             </Button>
           )}
-          <Button variant="outline" onClick={addManual}>+ Tự ghi chú</Button>
-          <Button variant="ghost" onClick={markAllRead}>Đánh dấu đã đọc tất cả</Button>
+          <Button variant="outline" onClick={addManual}>
+            + Tự ghi chú
+          </Button>
+          <Button variant="ghost" onClick={markAllRead}>
+            Đánh dấu đã đọc tất cả
+          </Button>
         </div>
       </header>
 
@@ -116,7 +122,9 @@ function NotifPage() {
               key={n.id}
               className={`surface rounded-lg border p-4 flex items-start gap-3 ${n.is_read ? "opacity-60" : ""}`}
             >
-              <div className={`mt-1 size-2 rounded-full shrink-0 ${n.is_read ? "bg-muted-foreground/30" : "bg-primary"}`} />
+              <div
+                className={`mt-1 size-2 rounded-full shrink-0 ${n.is_read ? "bg-muted-foreground/30" : "bg-primary"}`}
+              />
               <div className="flex-1 min-w-0">
                 <div className="font-medium">{n.title}</div>
                 {n.body && <div className="text-sm text-muted-foreground mt-0.5">{n.body}</div>}
@@ -125,7 +133,12 @@ function NotifPage() {
                 </div>
               </div>
               {!n.is_read && (
-                <Button size="icon" variant="ghost" onClick={() => markRead(n.id)} title="Đánh dấu đã đọc">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => markRead(n.id)}
+                  title="Đánh dấu đã đọc"
+                >
                   <Check className="size-4" />
                 </Button>
               )}

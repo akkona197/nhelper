@@ -85,7 +85,10 @@ export const FONTS: Record<string, { label: string; stack: string; href?: string
 };
 
 // Màu giao diện (accent). hue = null nghĩa là dùng màu mặc định của theme.
-export const ACCENTS: Record<string, { label: string; swatch: string; hue?: number; hue2?: number }> = {
+export const ACCENTS: Record<
+  string,
+  { label: string; swatch: string; hue?: number; hue2?: number }
+> = {
   default: { label: "Tím", swatch: "oklch(0.72 0.18 285)" },
   blue: { label: "Xanh dương", swatch: "oklch(0.70 0.19 250)", hue: 250, hue2: 230 },
   teal: { label: "Xanh ngọc", swatch: "oklch(0.72 0.15 195)", hue: 195, hue2: 175 },
@@ -130,13 +133,18 @@ export const ANIM_BG: Record<string, string> = {
 export const ANIM_BG_PREVIEW: Record<string, string> = {
   hologram: "linear-gradient(125deg,#0ea5e9,#8b5cf6,#ec4899,#22d3ee)",
   holopastel: "linear-gradient(115deg,#ffd1dc,#c8f7e0,#d5c9ff,#ffe6c7,#c7e9ff,#ffd1f0)",
-  nebula: "radial-gradient(circle at 25% 25%, #a855f7aa, transparent 60%), radial-gradient(circle at 80% 80%, #38bdf8aa, transparent 60%), #0f172a",
+  nebula:
+    "radial-gradient(circle at 25% 25%, #a855f7aa, transparent 60%), radial-gradient(circle at 80% 80%, #38bdf8aa, transparent 60%), #0f172a",
   waves: "linear-gradient(60deg,#3b82f6,#22d3ee,#3b82f6)",
-  vietnam: "radial-gradient(circle at 50% 45%, #ffd21e, transparent 55%), linear-gradient(160deg,#da251d,#8f1a13)",
+  vietnam:
+    "radial-gradient(circle at 50% 45%, #ffd21e, transparent 55%), linear-gradient(160deg,#da251d,#8f1a13)",
 };
 
 // Chủ đề (theme pack): chọn 1 chủ đề sẽ áp màu nhấn + nền + hoạ tiết cho toàn app
-export const THEMES: Record<string, { label: string; accent: string; background: BackgroundId; badge?: string }> = {
+export const THEMES: Record<
+  string,
+  { label: string; accent: string; background: BackgroundId; badge?: string }
+> = {
   none: { label: "Mặc định", accent: "default", background: "default" },
   vietnam: { label: "Việt Nam 🇻🇳", accent: "default", background: "vietnam", badge: "🇻🇳" },
 };
@@ -227,7 +235,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    const props = ["--primary", "--ring", "--sidebar-primary", "--sidebar-ring", "--accent", "--gradient-primary"];
+    const props = [
+      "--primary",
+      "--ring",
+      "--sidebar-primary",
+      "--sidebar-ring",
+      "--accent",
+      "--gradient-primary",
+    ];
     const a = ACCENTS[accent];
     if (!a || a.hue == null) {
       props.forEach((p) => root.style.removeProperty(p));
@@ -238,7 +253,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       root.style.setProperty("--sidebar-primary", `oklch(0.70 0.19 ${a.hue})`);
       root.style.setProperty("--sidebar-ring", `oklch(0.70 0.19 ${a.hue})`);
       root.style.setProperty("--accent", `oklch(0.74 0.16 ${hue2})`);
-      root.style.setProperty("--gradient-primary", `linear-gradient(135deg, oklch(0.70 0.19 ${a.hue}), oklch(0.76 0.16 ${hue2}))`);
+      root.style.setProperty(
+        "--gradient-primary",
+        `linear-gradient(135deg, oklch(0.70 0.19 ${a.hue}), oklch(0.76 0.16 ${hue2}))`,
+      );
     }
     localStorage.setItem("pref:accent", accent);
   }, [accent]);
@@ -256,7 +274,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     } else if (background === "custom" && backgroundUrl) {
       el.style.background = `url("${backgroundUrl}") center center / cover no-repeat`;
     } else {
-      el.style.background = (BG_PRESETS as Record<string, string>)[background] ?? BG_PRESETS.default;
+      el.style.background =
+        (BG_PRESETS as Record<string, string>)[background] ?? BG_PRESETS.default;
     }
   }, [background, backgroundUrl]);
 

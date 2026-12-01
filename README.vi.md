@@ -10,17 +10,17 @@ Bản đang chạy: https://master-task.akkona197.workers.dev
 
 ## Tính năng
 
-| Màn hình | Route | Chức năng |
-|---|---|---|
-| Trang chủ | `/` | Lối vào nhanh tới các màn hình |
-| Lịch | `/lich` | Xem theo Ngày, 3 ngày, Tuần, Tháng. Kéo thả task giữa các ngày, kéo task vào dự án hoặc nhãn để gán, dời task quá hạn về hôm nay, chỉnh độ rộng cột |
-| Workload | `/workload` | Tổng giờ ước tính theo tuần, trung bình giờ mỗi ngày (chia 6 ngày làm việc, trừ Chủ nhật), tỷ lệ hoàn thành, biểu đồ giờ ước tính theo ngày |
-| AI Inbox | `/inbox` | Dán đoạn tin nhắn/email, AI trả về danh sách task đề xuất (tiêu đề, mô tả, ưu tiên, thời gian ước tính, deadline) để thêm từng task |
-| Thông báo | `/notifications` | Danh sách thông báo trong ứng dụng, bật thông báo trình duyệt, đánh dấu đã đọc, xoá |
-| Bảng ghim | `/board` | Giấy note kéo thả, đổi kích cỡ, đổi màu, đính kèm ảnh |
-| Feedback | `/feedback` | Gửi góp ý (lỗi, ý tưởng, khác) |
-| Hồ sơ | `/profile` | Thông tin cá nhân, ảnh đại diện, cá nhân hóa giao diện, hình nền |
-| Đăng nhập | `/auth` | Đăng nhập và tạo tài khoản bằng Supabase Auth |
+| Màn hình  | Route            | Chức năng                                                                                                                                           |
+| --------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trang chủ | `/`              | Lối vào nhanh tới các màn hình                                                                                                                      |
+| Lịch      | `/lich`          | Xem theo Ngày, 3 ngày, Tuần, Tháng. Kéo thả task giữa các ngày, kéo task vào dự án hoặc nhãn để gán, dời task quá hạn về hôm nay, chỉnh độ rộng cột |
+| Workload  | `/workload`      | Tổng giờ ước tính theo tuần, trung bình giờ mỗi ngày (chia 6 ngày làm việc, trừ Chủ nhật), tỷ lệ hoàn thành, biểu đồ giờ ước tính theo ngày         |
+| AI Inbox  | `/inbox`         | Dán đoạn tin nhắn/email, AI trả về danh sách task đề xuất (tiêu đề, mô tả, ưu tiên, thời gian ước tính, deadline) để thêm từng task                 |
+| Thông báo | `/notifications` | Danh sách thông báo trong ứng dụng, bật thông báo trình duyệt, đánh dấu đã đọc, xoá                                                                 |
+| Bảng ghim | `/board`         | Giấy note kéo thả, đổi kích cỡ, đổi màu, đính kèm ảnh                                                                                               |
+| Feedback  | `/feedback`      | Gửi góp ý (lỗi, ý tưởng, khác)                                                                                                                      |
+| Hồ sơ     | `/profile`       | Thông tin cá nhân, ảnh đại diện, cá nhân hóa giao diện, hình nền                                                                                    |
+| Đăng nhập | `/auth`          | Đăng nhập và tạo tài khoản bằng Supabase Auth                                                                                                       |
 
 Chức năng bổ trợ:
 
@@ -94,14 +94,14 @@ bun run format
 
 Sao chép `.env.example` thành `.env` rồi điền giá trị. File `.env` không được commit (đã có trong `.gitignore`). Các biến cần có:
 
-| Biến | Dùng cho |
-|---|---|
-| `VITE_SUPABASE_URL` | URL project Supabase (phía trình duyệt) |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key (phía trình duyệt) |
-| `VITE_SUPABASE_PROJECT_ID` | ID project Supabase (phía trình duyệt) |
-| `SUPABASE_URL` | URL project Supabase (phía server) |
-| `SUPABASE_PUBLISHABLE_KEY` | Publishable key (phía server) |
-| `SUPABASE_PROJECT_ID` | ID project Supabase (phía server) |
+| Biến                            | Dùng cho                                |
+| ------------------------------- | --------------------------------------- |
+| `VITE_SUPABASE_URL`             | URL project Supabase (phía trình duyệt) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key (phía trình duyệt)      |
+| `VITE_SUPABASE_PROJECT_ID`      | ID project Supabase (phía trình duyệt)  |
+| `SUPABASE_URL`                  | URL project Supabase (phía server)      |
+| `SUPABASE_PUBLISHABLE_KEY`      | Publishable key (phía server)           |
+| `SUPABASE_PROJECT_ID`           | ID project Supabase (phía server)       |
 
 Chỉ đặt publishable key trong `.env`. Không đưa service role key vào repo.
 

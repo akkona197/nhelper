@@ -38,8 +38,6 @@ jobs:
         run: npm run build
 
       - name: Lint
-        # Không chặn merge: codebase hiện có sẵn lỗi prettier (xuống dòng/format).
-        # Khi nào chạy `npm run format` dọn sạch thì bỏ dòng continue-on-error để lint
-        # trở thành cổng bắt buộc.
+        # Cổng bắt buộc: chặn merge khi có lỗi eslint. Repo đã format bằng prettier;
+        # no-explicit-any và no-empty đang để ở mức warning (không chặn) và sẽ dọn dần.
         run: npm run lint
-        continue-on-error: true
