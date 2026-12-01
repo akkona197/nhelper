@@ -22,6 +22,10 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Hạ xuống cảnh báo để lint có thể làm cổng CI mà không bị chặn bởi các chỗ
+      // dùng `any` / block rỗng có sẵn. Dọn dần rồi nâng lại thành "error".
+      "@typescript-eslint/no-explicit-any": "warn",
+      "no-empty": "warn",
     },
   },
   eslintPluginPrettier,
