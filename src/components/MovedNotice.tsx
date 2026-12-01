@@ -45,11 +45,37 @@ export function MovedNotice() {
         title="Bấm vào Bé Lúa"
         className="relative w-40 h-40 mb-4 cursor-pointer select-none"
       >
-        <img src={beLuaImg} alt="Bé Lúa" draggable={false} className="w-40 h-40 drop-shadow-lg pointer-events-none" />
+        <img
+          src={beLuaImg}
+          alt="Bé Lúa"
+          draggable={false}
+          className="w-40 h-40 drop-shadow-lg pointer-events-none"
+        />
         {/* Đôi mắt to nhìn theo chuột */}
-        <svg viewBox="0 0 1024 1024" className="absolute inset-0 pointer-events-none" width={160} height={160}>
-          <ellipse cx="458" cy="698" rx="48" ry="56" fill="#fdf6ec" stroke="#4a3320" strokeWidth="6" />
-          <ellipse cx="642" cy="698" rx="48" ry="56" fill="#fdf6ec" stroke="#4a3320" strokeWidth="6" />
+        <svg
+          viewBox="0 0 1024 1024"
+          className="absolute inset-0 pointer-events-none"
+          width={160}
+          height={160}
+        >
+          <ellipse
+            cx="458"
+            cy="698"
+            rx="48"
+            ry="56"
+            fill="#fdf6ec"
+            stroke="#4a3320"
+            strokeWidth="6"
+          />
+          <ellipse
+            cx="642"
+            cy="698"
+            rx="48"
+            ry="56"
+            fill="#fdf6ec"
+            stroke="#4a3320"
+            strokeWidth="6"
+          />
           <g ref={leftPupil}>
             <circle cx="458" cy="706" r="25" fill="#2a1c10" />
             <circle cx="467" cy="696" r="9" fill="#fff" />
@@ -82,7 +108,9 @@ export function MovedNotice() {
       <p className="mt-4 text-sm text-muted-foreground">
         Đăng nhập bằng <b className="text-foreground">email và mật khẩu cũ</b> của bạn.
       </p>
-      <p className="mt-1 text-xs text-muted-foreground break-all">master-task.akkona197.workers.dev</p>
+      <p className="mt-1 text-xs text-muted-foreground break-all">
+        master-task.akkona197.workers.dev
+      </p>
     </div>
   );
 }

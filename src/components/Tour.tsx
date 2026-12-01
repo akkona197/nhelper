@@ -7,15 +7,51 @@ type Step = { sel: string; title: string; body: string };
 
 // Lời dẫn theo giọng Bé Lúa (người hướng dẫn)
 const STEPS: Step[] = [
-  { sel: '[data-tour="nav-/"]', title: "Trang chủ", body: "Đây là Trang chủ — nơi mình chào bạn, có câu động lực và lối tắt tới mọi mục nha! 🏠" },
-  { sel: '[data-tour="nav-/lich"]', title: "Tuần / Lịch", body: "Vào đây để xem và kéo-thả công việc theo Ngày / 3 ngày / Tuần. Tick ô tròn là mình nhảy ăn mừng đó! 🗓️" },
-  { sel: '[data-tour="nav-/workload"]', title: "Workload", body: "Chỗ này giúp bạn xem khối lượng công việc để cân bằng thời gian trong tuần. 📊" },
-  { sel: '[data-tour="nav-/inbox"]', title: "AI Inbox", body: "Bạn dán tin nhắn vào đây, AI sẽ tự bóc tách thành công việc giúp bạn. 🤖" },
-  { sel: '[data-tour="nav-/board"]', title: "Bảng ghim", body: "Ghim thông báo quan trọng, dán ảnh bằng Ctrl+V, đổi màu bảng tuỳ thích. 📌" },
-  { sel: '[data-tour="nav-/feedback"]', title: "Gửi feedback", body: "Có lỗi hay ý tưởng gì, gửi ở đây nhé — sẽ tự thành việc để đội ngũ xử lý dần. 💬" },
-  { sel: '[data-tour="nav-/notifications"]', title: "Thông báo", body: "Các nhắc nhở và cập nhật quan trọng của bạn nằm ở đây. 🔔" },
-  { sel: '[data-tour="profile"]', title: "Hồ sơ & cá nhân hoá", body: "Vào Hồ sơ để đổi giao diện, font chữ, màu, nền động... và cả mình nữa! 🎨" },
-  { sel: '[data-tour="mascot"]', title: "Bé Lúa 🌾", body: "Còn đây là mình! Mình nhắc uống nước, vươn vai và cổ vũ khi bạn xong việc. Bấm vào mình bất cứ lúc nào nha! 💛" },
+  {
+    sel: '[data-tour="nav-/"]',
+    title: "Trang chủ",
+    body: "Đây là Trang chủ — nơi mình chào bạn, có câu động lực và lối tắt tới mọi mục nha! 🏠",
+  },
+  {
+    sel: '[data-tour="nav-/lich"]',
+    title: "Tuần / Lịch",
+    body: "Vào đây để xem và kéo-thả công việc theo Ngày / 3 ngày / Tuần. Tick ô tròn là mình nhảy ăn mừng đó! 🗓️",
+  },
+  {
+    sel: '[data-tour="nav-/workload"]',
+    title: "Workload",
+    body: "Chỗ này giúp bạn xem khối lượng công việc để cân bằng thời gian trong tuần. 📊",
+  },
+  {
+    sel: '[data-tour="nav-/inbox"]',
+    title: "AI Inbox",
+    body: "Bạn dán tin nhắn vào đây, AI sẽ tự bóc tách thành công việc giúp bạn. 🤖",
+  },
+  {
+    sel: '[data-tour="nav-/board"]',
+    title: "Bảng ghim",
+    body: "Ghim thông báo quan trọng, dán ảnh bằng Ctrl+V, đổi màu bảng tuỳ thích. 📌",
+  },
+  {
+    sel: '[data-tour="nav-/feedback"]',
+    title: "Gửi feedback",
+    body: "Có lỗi hay ý tưởng gì, gửi ở đây nhé — sẽ tự thành việc để đội ngũ xử lý dần. 💬",
+  },
+  {
+    sel: '[data-tour="nav-/notifications"]',
+    title: "Thông báo",
+    body: "Các nhắc nhở và cập nhật quan trọng của bạn nằm ở đây. 🔔",
+  },
+  {
+    sel: '[data-tour="profile"]',
+    title: "Hồ sơ & cá nhân hoá",
+    body: "Vào Hồ sơ để đổi giao diện, font chữ, màu, nền động... và cả mình nữa! 🎨",
+  },
+  {
+    sel: '[data-tour="mascot"]',
+    title: "Bé Lúa 🌾",
+    body: "Còn đây là mình! Mình nhắc uống nước, vươn vai và cổ vũ khi bạn xong việc. Bấm vào mình bất cứ lúc nào nha! 💛",
+  },
 ];
 
 function firstExistingFrom(start: number, dir: 1 | -1): number | null {
@@ -138,7 +174,12 @@ export function Tour() {
         style={{ left: tip.left, top: tip.top }}
       >
         <div className="flex items-center gap-2 mb-1.5">
-          <img src={beLuaImg} alt="Bé Lúa" draggable={false} className="size-8 shrink-0 pointer-events-none" />
+          <img
+            src={beLuaImg}
+            alt="Bé Lúa"
+            draggable={false}
+            className="size-8 shrink-0 pointer-events-none"
+          />
           <div className="text-sm font-semibold">{step.title}</div>
         </div>
         <div className="text-sm text-muted-foreground leading-snug">{step.body}</div>

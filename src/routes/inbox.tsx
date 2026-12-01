@@ -6,7 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
@@ -44,7 +50,9 @@ function InboxPage() {
       // parse-tasks chạy với verify_jwt = true nên phải gửi access token của phiên
       // đăng nhập. supabase-js tự đính kèm, nhưng ta lấy session tường minh để
       // bắt sớm trường hợp token hết hạn và báo lỗi rõ ràng thay vì 401 khó hiểu.
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
         toast.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
         return;
@@ -56,7 +64,8 @@ function InboxPage() {
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
       setResults(((data as any)?.tasks ?? []) as Suggestion[]);
-      if (((data as any)?.tasks ?? []).length === 0) toast("Không tìm thấy task nào trong đoạn này.");
+      if (((data as any)?.tasks ?? []).length === 0)
+        toast("Không tìm thấy task nào trong đoạn này.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Lỗi không xác định");
     } finally {
@@ -85,7 +94,10 @@ function InboxPage() {
       })
       .select("id")
       .single();
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     await supabase.from("task_instances").insert({
       user_id: user.id,
       task_id: task.id,
@@ -109,7 +121,8 @@ function InboxPage() {
           <InboxIcon className="size-6 text-primary" /> AI Inbox
         </h1>
         <p className="text-sm text-muted-foreground">
-          Dán tin nhắn / email người khác giao task vào đây — AI sẽ tự rút ra việc cần làm và deadline.
+          Dán tin nhắn / email người khác giao task vào đây — AI sẽ tự rút ra việc cần làm và
+          deadline.
         </p>
       </header>
 
@@ -122,9 +135,25 @@ function InboxPage() {
           onChange={(e) => setText(e.target.value)}
         />
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => { setText(""); setResults([]); }}>Xoá</Button>
-          <Button onClick={parse} disabled={busy || !text.trim()} className="grad-primary text-primary-foreground">
-            {busy ? <Loader2 className="size-4 mr-1.5 animate-spin" /> : <Sparkles className="size-4 mr-1.5" />}
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setText("");
+              setResults([]);
+            }}
+          >
+            Xoá
+          </Button>
+          <Button
+            onClick={parse}
+            disabled={busy || !text.trim()}
+            className="grad-primary text-primary-foreground"
+          >
+            {busy ? (
+              <Loader2 className="size-4 mr-1.5 animate-spin" />
+            ) : (
+              <Sparkles className="size-4 mr-1.5" />
+            )}
             Phân loại bằng AI
           </Button>
         </div>
@@ -134,7 +163,9 @@ function InboxPage() {
         <div className="mt-6">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm text-muted-foreground">{results.length} task được phát hiện</h2>
-            <Button size="sm" onClick={addAll}>Thêm tất cả</Button>
+            <Button size="sm" onClick={addAll}>
+              Thêm tất cả
+            </Button>
           </div>
           <div className="space-y-3">
             {results.map((s, i) => (
@@ -154,8 +185,13 @@ function InboxPage() {
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <Label className="text-xs">Ưu tiên</Label>
-                    <Select value={s.priority} onValueChange={(v) => updateField(i, "priority", v as Priority)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                    <Select
+                      value={s.priority}
+                      onValueChange={(v) => updateField(i, "priority", v as Priority)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="high">Cao</SelectItem>
                         <SelectItem value="medium">Trung bình</SelectItem>
@@ -181,8 +217,17 @@ function InboxPage() {
                   </div>
                 </div>
                 <div className="flex justify-end gap-2">
-                  <Button variant="ghost" onClick={() => setResults((arr) => arr.filter((_, x) => x !== i))}>Bỏ</Button>
-                  <Button size="sm" onClick={() => addOne(s, i)} className="grad-primary text-primary-foreground">
+                  <Button
+                    variant="ghost"
+                    onClick={() => setResults((arr) => arr.filter((_, x) => x !== i))}
+                  >
+                    Bỏ
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => addOne(s, i)}
+                    className="grad-primary text-primary-foreground"
+                  >
                     <Plus className="size-3.5 mr-1" /> Thêm vào lịch
                   </Button>
                 </div>

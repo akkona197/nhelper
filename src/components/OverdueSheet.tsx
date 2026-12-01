@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Check, CalendarClock, Trash2, PartyPopper, Maximize2, Minimize2 } from "lucide-react";
@@ -44,7 +50,8 @@ export function OverdueSheet({
   const toggleExpanded = () => {
     setExpanded((v) => {
       const next = !v;
-      if (typeof window !== "undefined") localStorage.setItem("mt.overdue.expanded", next ? "1" : "0");
+      if (typeof window !== "undefined")
+        localStorage.setItem("mt.overdue.expanded", next ? "1" : "0");
       return next;
     });
   };
@@ -93,7 +100,10 @@ export function OverdueSheet({
   }
 
   async function moveToToday(id: string) {
-    const { error } = await db.from("task_instances").update({ scheduled_date: fmtDate(new Date()) }).eq("id", id);
+    const { error } = await db
+      .from("task_instances")
+      .update({ scheduled_date: fmtDate(new Date()) })
+      .eq("id", id);
     if (error) return toast.error(error.message);
     afterChange(id);
   }
@@ -114,10 +124,14 @@ export function OverdueSheet({
           <SheetTitle className="flex items-center gap-2">
             Quá hạn chưa xong
             {rows.length > 0 && (
-              <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-destructive/15 text-destructive">{rows.length}</span>
+              <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-destructive/15 text-destructive">
+                {rows.length}
+              </span>
             )}
           </SheetTitle>
-          <SheetDescription>Task ở những ngày đã qua mà chưa tick hoàn thành. Dọn dần nhé!</SheetDescription>
+          <SheetDescription>
+            Task ở những ngày đã qua mà chưa tick hoàn thành. Dọn dần nhé!
+          </SheetDescription>
           <button
             onClick={toggleExpanded}
             title={expanded ? "Thu nhỏ" : "Phóng to"}
@@ -142,7 +156,9 @@ export function OverdueSheet({
             const daysAgo = differenceInCalendarDays(new Date(), d);
             return (
               <div key={r.id} className="surface rounded-lg border p-3 flex items-start gap-3">
-                <span className={`mt-1.5 size-2 rounded-full shrink-0 ${DOT[r.priority] ?? DOT.medium}`} />
+                <span
+                  className={`mt-1.5 size-2 rounded-full shrink-0 ${DOT[r.priority] ?? DOT.medium}`}
+                />
                 <button
                   type="button"
                   onClick={() => onOpenTask?.(r.task_id)}
@@ -156,13 +172,31 @@ export function OverdueSheet({
                   </div>
                 </button>
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button size="icon" variant="ghost" className="size-8" title="Đánh dấu hoàn thành" onClick={() => markDone(r.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-8"
+                    title="Đánh dấu hoàn thành"
+                    onClick={() => markDone(r.id)}
+                  >
                     <Check className="size-4 text-emerald-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="size-8" title="Dời về hôm nay" onClick={() => moveToToday(r.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-8"
+                    title="Dời về hôm nay"
+                    onClick={() => moveToToday(r.id)}
+                  >
                     <CalendarClock className="size-4" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="size-8" title="Xoá" onClick={() => remove(r.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-8"
+                    title="Xoá"
+                    onClick={() => remove(r.id)}
+                  >
                     <Trash2 className="size-4 text-muted-foreground hover:text-destructive" />
                   </Button>
                 </div>

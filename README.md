@@ -14,14 +14,14 @@ Master Task closes that gap: paste the message, review the tasks the model extra
 
 ## What it does
 
-| Screen | Purpose |
-|---|---|
-| Calendar | Day, 3-day, week and month views. Drag tasks between days, onto projects or labels, move overdue tasks to today |
-| Workload | Estimated hours per week, average per working day (Mon to Sat), completion rate, daily hours chart |
-| AI Inbox | Paste a message, get suggested tasks (title, description, priority, estimate, deadline), add them one by one |
-| Notifications | In-app and browser reminders, realtime via Supabase Realtime |
-| Board | Sticky notes with drag, resize, colors and images |
-| Feedback | Users submit bugs and ideas; a database trigger turns each into a task for the owner |
+| Screen        | Purpose                                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| Calendar      | Day, 3-day, week and month views. Drag tasks between days, onto projects or labels, move overdue tasks to today |
+| Workload      | Estimated hours per week, average per working day (Mon to Sat), completion rate, daily hours chart              |
+| AI Inbox      | Paste a message, get suggested tasks (title, description, priority, estimate, deadline), add them one by one    |
+| Notifications | In-app and browser reminders, realtime via Supabase Realtime                                                    |
+| Board         | Sticky notes with drag, resize, colors and images                                                               |
+| Feedback      | Users submit bugs and ideas; a database trigger turns each into a task for the owner                            |
 
 Recurring tasks (daily or by weekday) are materialized as one row per occurrence in `task_instances`, so each occurrence can be completed, moved or annotated independently.
 

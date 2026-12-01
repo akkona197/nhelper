@@ -131,7 +131,11 @@ function WeekView() {
   const [editing, setEditing] = useState<TaskRow | null>(null);
   const [defaultDate, setDefaultDate] = useState<Date | undefined>();
   const [notesOpen, setNotesOpen] = useState(false);
-  const [notesCtx, setNotesCtx] = useState<{ task: TaskRow; date: Date; instance?: InstanceRow } | null>(null);
+  const [notesCtx, setNotesCtx] = useState<{
+    task: TaskRow;
+    date: Date;
+    instance?: InstanceRow;
+  } | null>(null);
   const [detailTask, setDetailTask] = useState<TaskRow | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [managerOpen, setManagerOpen] = useState(false);
@@ -154,7 +158,9 @@ function WeekView() {
     return Array(7).fill(220);
   });
   useEffect(() => {
-    try { localStorage.setItem("mt.colWidths", JSON.stringify(colWidths)); } catch {}
+    try {
+      localStorage.setItem("mt.colWidths", JSON.stringify(colWidths));
+    } catch {}
   }, [colWidths]);
 
   // Auto-fit: khi đổi chế độ xem (Ngày/3 ngày/Tuần) hoặc đổi kích thước cửa sổ,
@@ -203,7 +209,10 @@ function WeekView() {
   }
 
   async function assignProjectToTask(taskId: string, projectId: string) {
-    const { error } = await supabase.from("tasks").update({ project_id: projectId }).eq("id", taskId);
+    const { error } = await supabase
+      .from("tasks")
+      .update({ project_id: projectId })
+      .eq("id", taskId);
     if (error) return toast.error(error.message);
     toast.success("Đã gán dự án");
     reload();
@@ -382,7 +391,7 @@ function WeekView() {
         const ta = a.instance?.scheduled_time || a.task.start_time || "99:99";
         const tb = b.instance?.scheduled_time || b.task.start_time || "99:99";
         return ta.localeCompare(tb);
-      })
+      }),
     );
     return map;
   }, [tasks, instances, days, projectFilter, labelFilter, taskLabels]);
@@ -418,7 +427,7 @@ function WeekView() {
 
   async function moveTaskToDate(
     payload: { taskId: string; instanceId?: string; recurrence: string; fromDate: string },
-    toDate: Date
+    toDate: Date,
   ) {
     if (!user) return;
     const toStr = fmtDate(toDate);
@@ -509,7 +518,9 @@ function WeekView() {
     <button
       onClick={() => setMode(v)}
       className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-        mode === v ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        mode === v
+          ? "bg-background text-foreground shadow-sm"
+          : "text-muted-foreground hover:text-foreground"
       }`}
     >
       {label}
@@ -549,7 +560,11 @@ function WeekView() {
           <Button
             variant="outline"
             onClick={() => setOverdueOpen(true)}
-            className={overdueCount > 0 ? "border-destructive/50 text-destructive hover:text-destructive" : ""}
+            className={
+              overdueCount > 0
+                ? "border-destructive/50 text-destructive hover:text-destructive"
+                : ""
+            }
           >
             <AlarmClock className="size-4 mr-1.5" /> Quá hạn
             {overdueCount > 0 && (
@@ -589,7 +604,10 @@ function WeekView() {
                   color: active ? "#fff" : "inherit",
                 }}
               >
-                <span className="size-1.5 rounded-full" style={{ background: active ? "#fff" : p.color }} />
+                <span
+                  className="size-1.5 rounded-full"
+                  style={{ background: active ? "#fff" : p.color }}
+                />
                 {p.name}
               </button>
             );
@@ -620,7 +638,10 @@ function WeekView() {
           })}
           {(projectFilter || labelFilter) && (
             <button
-              onClick={() => { setProjectFilter(null); setLabelFilter(null); }}
+              onClick={() => {
+                setProjectFilter(null);
+                setLabelFilter(null);
+              }}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-border text-muted-foreground hover:text-foreground"
             >
               <X className="size-3" /> Bỏ lọc
@@ -658,7 +679,10 @@ function WeekView() {
             const dStr = fmtDate(d);
             const isToday = isSameDay(d, today);
             const items = itemsByDay[dStr] ?? [];
-            const totalMin = items.reduce((s, it) => s + (it.instance?.estimate_minutes ?? it.task.estimate_minutes), 0);
+            const totalMin = items.reduce(
+              (s, it) => s + (it.instance?.estimate_minutes ?? it.task.estimate_minutes),
+              0,
+            );
             return (
               <div
                 key={dStr}
@@ -715,7 +739,7 @@ function WeekView() {
                               instanceId: instance?.id,
                               recurrence: task.recurrence,
                               fromDate: dStr,
-                            })
+                            }),
                           );
                         }}
                         {...taskDropHandlers(task.id)}
@@ -740,14 +764,19 @@ function WeekView() {
                           <div className="flex-1 min-w-0">
                             <button
                               type="button"
-                              onClick={() => { setDetailTask(task); setDetailOpen(true); }}
+                              onClick={() => {
+                                setDetailTask(task);
+                                setDetailOpen(true);
+                              }}
                               className={`block w-full text-left text-xs font-medium leading-snug truncate hover:text-primary ${instance?.is_done ? "line-through" : ""}`}
                               title="Xem chi tiết"
                             >
                               {task.title}
                             </button>
                             {task.description && (
-                              <p className={`text-[11px] text-muted-foreground leading-snug mt-0.5 whitespace-pre-wrap line-clamp-2 ${instance?.is_done ? "line-through" : ""}`}>
+                              <p
+                                className={`text-[11px] text-muted-foreground leading-snug mt-0.5 whitespace-pre-wrap line-clamp-2 ${instance?.is_done ? "line-through" : ""}`}
+                              >
                                 {task.description}
                               </p>
                             )}
@@ -791,7 +820,9 @@ function WeekView() {
                               setNotesOpen(true);
                             }}
                             className={`shrink-0 text-muted-foreground hover:text-primary transition-opacity ${
-                              instance?.notes ? "opacity-100 text-primary" : "opacity-0 group-hover:opacity-100"
+                              instance?.notes
+                                ? "opacity-100 text-primary"
+                                : "opacity-0 group-hover:opacity-100"
                             }`}
                             title="Ghi chú"
                           >
@@ -805,7 +836,10 @@ function WeekView() {
                               <DropdownMenuItem onClick={() => openEdit(task)}>
                                 <Pencil className="size-3.5 mr-2" /> Sửa
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => deleteTask(task)} className="text-destructive">
+                              <DropdownMenuItem
+                                onClick={() => deleteTask(task)}
+                                className="text-destructive"
+                              >
                                 <Trash2 className="size-3.5 mr-2" /> Xoá
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -847,11 +881,7 @@ function WeekView() {
         task={detailTask}
         onSaved={reload}
       />
-      <ProjectLabelManager
-        open={managerOpen}
-        onOpenChange={setManagerOpen}
-        onChanged={reload}
-      />
+      <ProjectLabelManager open={managerOpen} onOpenChange={setManagerOpen} onChanged={reload} />
       <OverdueSheet
         open={overdueOpen}
         onOpenChange={setOverdueOpen}
@@ -899,7 +929,10 @@ function MonthGrid({
     <div className="surface rounded-xl border overflow-hidden">
       <div className="grid grid-cols-7 border-b border-border bg-secondary/50">
         {dowHeaders.map((d) => (
-          <div key={d} className="px-2 py-2 text-[11px] uppercase tracking-wider text-muted-foreground text-center font-medium">
+          <div
+            key={d}
+            className="px-2 py-2 text-[11px] uppercase tracking-wider text-muted-foreground text-center font-medium"
+          >
             {d}
           </div>
         ))}
@@ -916,16 +949,23 @@ function MonthGrid({
               key={dStr}
               {...dragHandlers(dStr)}
               className={`group min-h-[110px] border-r border-b border-border p-1.5 flex flex-col cursor-pointer transition-colors ${
-                inMonth ? "bg-card/30 hover:bg-card/60" : "bg-background/40 text-muted-foreground/60"
+                inMonth
+                  ? "bg-card/30 hover:bg-card/60"
+                  : "bg-background/40 text-muted-foreground/60"
               } ${isToday ? "ring-1 ring-primary/60 ring-inset" : ""} ${
                 dragOverDay === dStr ? "ring-2 ring-primary bg-primary/10" : ""
               }`}
               onClick={() => onDayClick(d)}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className={`text-xs font-semibold ${isToday ? "text-primary" : ""}`}>{format(d, "dd")}</span>
+                <span className={`text-xs font-semibold ${isToday ? "text-primary" : ""}`}>
+                  {format(d, "dd")}
+                </span>
                 <button
-                  onClick={(e) => { e.stopPropagation(); onAdd(d); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAdd(d);
+                  }}
                   className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground"
                   title="Thêm task"
                 >
@@ -938,7 +978,9 @@ function MonthGrid({
                     key={`${task.id}-${dStr}`}
                     className={`flex items-center gap-1 text-[10px] truncate ${instance?.is_done ? "opacity-50 line-through" : ""}`}
                   >
-                    <span className={`size-1.5 rounded-full shrink-0 ${PRIORITY_DOT[task.priority]}`} />
+                    <span
+                      className={`size-1.5 rounded-full shrink-0 ${PRIORITY_DOT[task.priority]}`}
+                    />
                     <span className="truncate">{task.title}</span>
                   </div>
                 ))}

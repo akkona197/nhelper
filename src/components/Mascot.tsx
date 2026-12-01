@@ -28,7 +28,12 @@ const ENCOURAGE = [
   "Mình luôn ở đây cổ vũ bạn 🌾",
 ];
 const CLICK_MSGS = [...REMINDERS, ...ENCOURAGE];
-const CHEERS = ["Tuyệt vời! Xong một việc rồi 🎉", "Giỏi quá đi! ✨", "Yeah! Tick thêm một ô 💪", "Làm tốt lắm! 👏"];
+const CHEERS = [
+  "Tuyệt vời! Xong một việc rồi 🎉",
+  "Giỏi quá đi! ✨",
+  "Yeah! Tick thêm một ô 💪",
+  "Làm tốt lắm! 👏",
+];
 
 function pick(arr: string[]) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -97,7 +102,10 @@ export function Mascot() {
   // Lời chào + nhắc nhở mỗi ~1 phút
   useEffect(() => {
     if (!mascotOn) return;
-    const hi = window.setTimeout(() => say("Chào bạn, mình là Bé Lúa! Cùng làm việc nhé 🌾", 7000), 4500);
+    const hi = window.setTimeout(
+      () => say("Chào bạn, mình là Bé Lúa! Cùng làm việc nhé 🌾", 7000),
+      4500,
+    );
     const iv = window.setInterval(() => {
       if (dragging.current) return;
       say(pick(REMINDERS));
@@ -199,9 +207,30 @@ export function Mascot() {
           className="drop-shadow-lg pointer-events-none block"
         />
         {/* Đôi mắt động vẽ đè lên ảnh */}
-        <svg viewBox="0 0 1024 1024" className="absolute inset-0 pointer-events-none" width={W} height={W}>
-          <ellipse cx="458" cy="698" rx="44" ry="52" fill="#fdf6ec" stroke="#4a3320" strokeWidth="6" />
-          <ellipse cx="642" cy="698" rx="44" ry="52" fill="#fdf6ec" stroke="#4a3320" strokeWidth="6" />
+        <svg
+          viewBox="0 0 1024 1024"
+          className="absolute inset-0 pointer-events-none"
+          width={W}
+          height={W}
+        >
+          <ellipse
+            cx="458"
+            cy="698"
+            rx="44"
+            ry="52"
+            fill="#fdf6ec"
+            stroke="#4a3320"
+            strokeWidth="6"
+          />
+          <ellipse
+            cx="642"
+            cy="698"
+            rx="44"
+            ry="52"
+            fill="#fdf6ec"
+            stroke="#4a3320"
+            strokeWidth="6"
+          />
           <g ref={leftPupil}>
             <circle cx="458" cy="704" r="23" fill="#2a1c10" />
             <circle cx="466" cy="695" r="8" fill="#fff" />

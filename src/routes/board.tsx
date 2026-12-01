@@ -59,14 +59,58 @@ const PINS: Record<string, string> = {
 const PIN_KEYS = Object.keys(PINS);
 
 // 6 kiểu bảng (lưu localStorage)
-type StyleDef = { label: string; background: string; felt: boolean; emptyText: string; swatch: string; hologram?: boolean };
+type StyleDef = {
+  label: string;
+  background: string;
+  felt: boolean;
+  emptyText: string;
+  swatch: string;
+  hologram?: boolean;
+};
 const BOARD_STYLES: Record<string, StyleDef> = {
-  blue: { label: "Xanh dương", background: "radial-gradient(circle at 30% 20%, #2563eb 0%, #1e40af 55%, #1e3a8a 100%)", felt: true, emptyText: "text-white/80", swatch: "#1e40af" },
-  green: { label: "Xanh lá", background: "radial-gradient(circle at 30% 20%, #16a34a 0%, #15803d 55%, #14532d 100%)", felt: true, emptyText: "text-white/80", swatch: "#15803d" },
-  cork: { label: "Nút bần", background: "radial-gradient(circle at 30% 20%, #d8b384 0%, #c69c6d 55%, #a97c50 100%)", felt: false, emptyText: "text-black/60", swatch: "#c69c6d" },
-  slate: { label: "Xám đá", background: "radial-gradient(circle at 30% 20%, #334155 0%, #1e293b 55%, #0f172a 100%)", felt: true, emptyText: "text-white/80", swatch: "#1e293b" },
-  purple: { label: "Tím than", background: "radial-gradient(circle at 30% 20%, #7c3aed 0%, #6d28d9 55%, #4c1d95 100%)", felt: true, emptyText: "text-white/80", swatch: "#6d28d9" },
-  hologram: { label: "Hologram", background: "", felt: false, emptyText: "text-white/90", swatch: "linear-gradient(125deg,#0ea5e9,#8b5cf6,#ec4899,#22d3ee)", hologram: true },
+  blue: {
+    label: "Xanh dương",
+    background: "radial-gradient(circle at 30% 20%, #2563eb 0%, #1e40af 55%, #1e3a8a 100%)",
+    felt: true,
+    emptyText: "text-white/80",
+    swatch: "#1e40af",
+  },
+  green: {
+    label: "Xanh lá",
+    background: "radial-gradient(circle at 30% 20%, #16a34a 0%, #15803d 55%, #14532d 100%)",
+    felt: true,
+    emptyText: "text-white/80",
+    swatch: "#15803d",
+  },
+  cork: {
+    label: "Nút bần",
+    background: "radial-gradient(circle at 30% 20%, #d8b384 0%, #c69c6d 55%, #a97c50 100%)",
+    felt: false,
+    emptyText: "text-black/60",
+    swatch: "#c69c6d",
+  },
+  slate: {
+    label: "Xám đá",
+    background: "radial-gradient(circle at 30% 20%, #334155 0%, #1e293b 55%, #0f172a 100%)",
+    felt: true,
+    emptyText: "text-white/80",
+    swatch: "#1e293b",
+  },
+  purple: {
+    label: "Tím than",
+    background: "radial-gradient(circle at 30% 20%, #7c3aed 0%, #6d28d9 55%, #4c1d95 100%)",
+    felt: true,
+    emptyText: "text-white/80",
+    swatch: "#6d28d9",
+  },
+  hologram: {
+    label: "Hologram",
+    background: "",
+    felt: false,
+    emptyText: "text-white/90",
+    swatch: "linear-gradient(125deg,#0ea5e9,#8b5cf6,#ec4899,#22d3ee)",
+    hologram: true,
+  },
 };
 const STYLE_KEYS = Object.keys(BOARD_STYLES);
 
@@ -235,7 +279,10 @@ function BoardPage() {
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      db.from("board_notes").update({ x: last.x, y: last.y }).eq("id", note.id).then(() => {});
+      db.from("board_notes")
+        .update({ x: last.x, y: last.y })
+        .eq("id", note.id)
+        .then(() => {});
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -254,12 +301,17 @@ function BoardPage() {
       const nw = Math.max(MIN_W, Math.min(560, startW + (ev.clientX - sx)));
       const nh = Math.max(MIN_H, Math.min(640, startH + (ev.clientY - sy)));
       last = { w: Math.round(nw), h: Math.round(nh) };
-      setNotes((prev) => prev.map((n) => (n.id === note.id ? { ...n, width: last.w, height: last.h } : n)));
+      setNotes((prev) =>
+        prev.map((n) => (n.id === note.id ? { ...n, width: last.w, height: last.h } : n)),
+      );
     };
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      db.from("board_notes").update({ width: last.w, height: last.h }).eq("id", note.id).then(() => {});
+      db.from("board_notes")
+        .update({ width: last.w, height: last.h })
+        .eq("id", note.id)
+        .then(() => {});
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -279,7 +331,8 @@ function BoardPage() {
             <Pin className="size-6 text-primary" /> Bảng ghim
           </h1>
           <p className="text-sm text-muted-foreground">
-            Kéo đầu ghim để di chuyển • kéo góc dưới-phải để đổi kích cỡ • Ctrl+V để dán ảnh (vào note đang gõ hoặc ra nền để tạo note ảnh).
+            Kéo đầu ghim để di chuyển • kéo góc dưới-phải để đổi kích cỡ • Ctrl+V để dán ảnh (vào
+            note đang gõ hoặc ra nền để tạo note ảnh).
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
@@ -326,14 +379,20 @@ function BoardPage() {
           )}
 
           {loading && (
-            <div className={`absolute inset-0 flex items-center justify-center text-sm ${style.emptyText}`}>
+            <div
+              className={`absolute inset-0 flex items-center justify-center text-sm ${style.emptyText}`}
+            >
               Đang tải bảng ghim...
             </div>
           )}
           {!loading && notes.length === 0 && (
-            <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 ${style.emptyText}`}>
+            <div
+              className={`absolute inset-0 flex flex-col items-center justify-center gap-2 ${style.emptyText}`}
+            >
               <Pin className="size-8" />
-              <div className="text-sm">Chưa có ghi chú nào. Bấm “Thêm ghi chú” hoặc Ctrl+V để dán ảnh.</div>
+              <div className="text-sm">
+                Chưa có ghi chú nào. Bấm “Thêm ghi chú” hoặc Ctrl+V để dán ảnh.
+              </div>
             </div>
           )}
 
@@ -392,7 +451,9 @@ function BoardPage() {
                     data-note-id={n.id}
                     value={n.body}
                     onChange={(e) =>
-                      setNotes((prev) => prev.map((x) => (x.id === n.id ? { ...x, body: e.target.value } : x)))
+                      setNotes((prev) =>
+                        prev.map((x) => (x.id === n.id ? { ...x, body: e.target.value } : x)),
+                      )
                     }
                     onBlur={(e) => updateNote(n.id, { body: e.target.value })}
                     placeholder={n.image_url ? "Chú thích..." : "Viết thông báo..."}
@@ -435,7 +496,9 @@ function BoardPage() {
                   onPointerDown={(e) => startResize(n, e)}
                   title="Kéo để đổi kích cỡ"
                   className="absolute bottom-0 right-0 size-4 cursor-nwse-resize opacity-0 group-hover:opacity-100 z-10"
-                  style={{ background: "linear-gradient(135deg, transparent 45%, rgba(0,0,0,0.35) 45%)" }}
+                  style={{
+                    background: "linear-gradient(135deg, transparent 45%, rgba(0,0,0,0.35) 45%)",
+                  }}
                 />
               </div>
             );

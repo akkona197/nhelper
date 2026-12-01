@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { fmtDate, type InstanceRow, type TaskRow } from "@/lib/scheduling";
@@ -80,7 +86,8 @@ export function NotesPanel({ open, onOpenChange, task, date, instance, onSaved }
   const toggleExpanded = () => {
     setExpanded((v) => {
       const next = !v;
-      if (typeof window !== "undefined") localStorage.setItem("mt.notes.expanded", next ? "1" : "0");
+      if (typeof window !== "undefined")
+        localStorage.setItem("mt.notes.expanded", next ? "1" : "0");
       return next;
     });
   };
@@ -252,7 +259,12 @@ export function NotesPanel({ open, onOpenChange, task, date, instance, onSaved }
             minHeight={110}
           />
           <div className="flex justify-end">
-            <Button size="sm" onClick={send} disabled={sending || isEmpty(draft)} className="gap-1.5">
+            <Button
+              size="sm"
+              onClick={send}
+              disabled={sending || isEmpty(draft)}
+              className="gap-1.5"
+            >
               <Send className="size-3.5" />
               {sending ? "Đang gửi..." : "Gửi ghi chú"}
             </Button>

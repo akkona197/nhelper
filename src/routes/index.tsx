@@ -4,7 +4,16 @@ import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import { useMemo, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar, BarChart3, Sparkles, Pin, Bell, User, MessageSquare, ChevronRight } from "lucide-react";
+import {
+  Calendar,
+  BarChart3,
+  Sparkles,
+  Pin,
+  Bell,
+  User,
+  MessageSquare,
+  ChevronRight,
+} from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: () => (
@@ -23,28 +32,100 @@ const QUOTES: { text: string; author: string }[] = [
   { text: "Cách để bắt đầu là ngừng nói và bắt tay vào làm.", author: "Walt Disney" },
   { text: "Có công mài sắt, có ngày nên kim.", author: "Tục ngữ Việt Nam" },
   { text: "Đừng đếm ngày trôi qua, hãy làm cho mỗi ngày đáng giá.", author: "Muhammad Ali" },
-  { text: "Học như thể bạn sẽ sống mãi, sống như thể bạn sẽ ra đi ngày mai.", author: "Mahatma Gandhi" },
-  { text: "Kiên trì không phải một chặng dài, mà là nhiều chặng ngắn nối tiếp nhau.", author: "Walter Elliot" },
-  { text: "Tôi có thể chấp nhận thất bại, nhưng không thể chấp nhận việc không cố gắng.", author: "Michael Jordan" },
+  {
+    text: "Học như thể bạn sẽ sống mãi, sống như thể bạn sẽ ra đi ngày mai.",
+    author: "Mahatma Gandhi",
+  },
+  {
+    text: "Kiên trì không phải một chặng dài, mà là nhiều chặng ngắn nối tiếp nhau.",
+    author: "Walter Elliot",
+  },
+  {
+    text: "Tôi có thể chấp nhận thất bại, nhưng không thể chấp nhận việc không cố gắng.",
+    author: "Michael Jordan",
+  },
   { text: "Chất lượng không phải là hành động, mà là một thói quen.", author: "Aristotle" },
-  { text: "Kỷ luật bản thân là làm điều cần làm, ngay cả khi bạn không muốn.", author: "Khuyết danh" },
-  { text: "Thành công là đi từ thất bại này đến thất bại khác mà không mất nhiệt huyết.", author: "Winston Churchill" },
-  { text: "Ước mơ không thành nhờ phép màu, mà nhờ mồ hôi, quyết tâm và nỗ lực.", author: "Colin Powell" },
+  {
+    text: "Kỷ luật bản thân là làm điều cần làm, ngay cả khi bạn không muốn.",
+    author: "Khuyết danh",
+  },
+  {
+    text: "Thành công là đi từ thất bại này đến thất bại khác mà không mất nhiệt huyết.",
+    author: "Winston Churchill",
+  },
+  {
+    text: "Ước mơ không thành nhờ phép màu, mà nhờ mồ hôi, quyết tâm và nỗ lực.",
+    author: "Colin Powell",
+  },
   { text: "Việc hôm nay chớ để ngày mai.", author: "Tục ngữ" },
   { text: "Đừng chờ đợi. Thời điểm sẽ không bao giờ vừa vặn hoàn hảo.", author: "Napoleon Hill" },
-  { text: "Tương lai thuộc về những ai tin vào vẻ đẹp trong ước mơ của mình.", author: "Eleanor Roosevelt" },
-  { text: "Không phải vì việc khó mà ta ngại làm; chính vì ta ngại làm nên việc mới khó.", author: "Seneca" },
+  {
+    text: "Tương lai thuộc về những ai tin vào vẻ đẹp trong ước mơ của mình.",
+    author: "Eleanor Roosevelt",
+  },
+  {
+    text: "Không phải vì việc khó mà ta ngại làm; chính vì ta ngại làm nên việc mới khó.",
+    author: "Seneca",
+  },
 ];
 
-type CardDef = { to: string; label: string; icon: typeof Calendar; tile: string; iconColor: string };
+type CardDef = {
+  to: string;
+  label: string;
+  icon: typeof Calendar;
+  tile: string;
+  iconColor: string;
+};
 const CARDS: CardDef[] = [
-  { to: "/lich", label: "Lịch làm việc", icon: Calendar, tile: "bg-blue-500/15", iconColor: "text-blue-500" },
-  { to: "/workload", label: "Khối lượng công việc", icon: BarChart3, tile: "bg-purple-500/15", iconColor: "text-purple-500" },
-  { to: "/inbox", label: "AI Inbox", icon: Sparkles, tile: "bg-emerald-500/15", iconColor: "text-emerald-500" },
-  { to: "/board", label: "Bảng ghim", icon: Pin, tile: "bg-amber-500/15", iconColor: "text-amber-500" },
-  { to: "/notifications", label: "Thông báo", icon: Bell, tile: "bg-rose-500/15", iconColor: "text-rose-500" },
-  { to: "/feedback", label: "Gửi feedback", icon: MessageSquare, tile: "bg-indigo-500/15", iconColor: "text-indigo-500" },
-  { to: "/profile", label: "Hồ sơ của tôi", icon: User, tile: "bg-teal-500/15", iconColor: "text-teal-500" },
+  {
+    to: "/lich",
+    label: "Lịch làm việc",
+    icon: Calendar,
+    tile: "bg-blue-500/15",
+    iconColor: "text-blue-500",
+  },
+  {
+    to: "/workload",
+    label: "Khối lượng công việc",
+    icon: BarChart3,
+    tile: "bg-purple-500/15",
+    iconColor: "text-purple-500",
+  },
+  {
+    to: "/inbox",
+    label: "AI Inbox",
+    icon: Sparkles,
+    tile: "bg-emerald-500/15",
+    iconColor: "text-emerald-500",
+  },
+  {
+    to: "/board",
+    label: "Bảng ghim",
+    icon: Pin,
+    tile: "bg-amber-500/15",
+    iconColor: "text-amber-500",
+  },
+  {
+    to: "/notifications",
+    label: "Thông báo",
+    icon: Bell,
+    tile: "bg-rose-500/15",
+    iconColor: "text-rose-500",
+  },
+  {
+    to: "/feedback",
+    label: "Gửi feedback",
+    icon: MessageSquare,
+    tile: "bg-indigo-500/15",
+    iconColor: "text-indigo-500",
+  },
+  {
+    to: "/profile",
+    label: "Hồ sơ của tôi",
+    icon: User,
+    tile: "bg-teal-500/15",
+    iconColor: "text-teal-500",
+  },
 ];
 
 function greeting(hour: number): string {
@@ -72,7 +153,9 @@ function Home() {
         <div className="flex items-center gap-4 mb-6">
           <Avatar className="size-14 ring-2 ring-primary/30">
             {profile?.avatar_url && <AvatarImage src={profile.avatar_url} />}
-            <AvatarFallback className="bg-primary/20 text-primary text-lg font-semibold">{initial}</AvatarFallback>
+            <AvatarFallback className="bg-primary/20 text-primary text-lg font-semibold">
+              {initial}
+            </AvatarFallback>
           </Avatar>
           <div>
             <div className="text-muted-foreground text-sm sm:text-base">{hello}</div>
@@ -85,7 +168,9 @@ function Home() {
         {/* Câu quote động lực */}
         <div className="rounded-2xl border bg-muted/40 px-6 py-6 text-center mb-10">
           <blockquote key={qi} className="animate-in fade-in duration-700">
-            <p className="text-base sm:text-lg font-medium italic text-foreground/90">“{quote.text}”</p>
+            <p className="text-base sm:text-lg font-medium italic text-foreground/90">
+              “{quote.text}”
+            </p>
             <footer className="mt-2 text-sm text-muted-foreground">— {quote.author} —</footer>
           </blockquote>
         </div>
@@ -100,7 +185,9 @@ function Home() {
                 to={c.to}
                 className="group surface rounded-xl border p-4 flex items-center gap-3 transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-primary/40"
               >
-                <div className={`size-11 rounded-xl flex items-center justify-center shrink-0 ${c.tile}`}>
+                <div
+                  className={`size-11 rounded-xl flex items-center justify-center shrink-0 ${c.tile}`}
+                >
                   <Icon className={`size-5 ${c.iconColor}`} />
                 </div>
                 <span className="font-medium flex-1 min-w-0 truncate">{c.label}</span>
