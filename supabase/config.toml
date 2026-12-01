@@ -1,4 +1,4 @@
-project_id = "umqxjpwkjzsnvbtjlmur"
+project_id = "znhpqqpapkwefnpihyfi"
 
 [functions.parse-tasks]
 verify_jwt = true
