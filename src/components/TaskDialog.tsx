@@ -171,6 +171,16 @@ export function TaskDialog({
       estimate_minutes: estimate,
       recurrence,
       recurrence_days: recurrence === "weekly" ? days : [],
+      // Task lặp chỉ bắt đầu từ ngày tạo (hoặc ngày được bấm "+"), không hiện ngược về quá khứ.
+      // Task lặp cũ giữ nguyên để không mất lịch sử các ngày trước.
+      recurrence_start_date:
+        recurrence === "none"
+          ? (task?.recurrence_start_date ?? null)
+          : task && task.recurrence !== "none"
+            ? task.recurrence_start_date
+            : !task && defaultDate
+              ? fmtDate(defaultDate)
+              : fmtDate(new Date()),
       start_time: startTimeDb,
       deadline: deadlineIso,
       deadline_offset_hours: offset,
