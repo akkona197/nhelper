@@ -259,6 +259,7 @@ export type Database = {
           color: string | null;
           created_at: string;
           deadline: string | null;
+          deadline_offset_hours: number | null;
           description: string | null;
           estimate_minutes: number;
           id: string;
@@ -279,6 +280,7 @@ export type Database = {
           color?: string | null;
           created_at?: string;
           deadline?: string | null;
+          deadline_offset_hours?: number | null;
           description?: string | null;
           estimate_minutes?: number;
           id?: string;
@@ -299,6 +301,7 @@ export type Database = {
           color?: string | null;
           created_at?: string;
           deadline?: string | null;
+          deadline_offset_hours?: number | null;
           description?: string | null;
           estimate_minutes?: number;
           id?: string;
