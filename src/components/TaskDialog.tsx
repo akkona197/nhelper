@@ -28,7 +28,13 @@ import {
   type ProjectRow,
   type LabelRow,
   fmtDate,
+  DEADLINE_OFFSETS,
+  occurrenceDeadline,
 } from "@/lib/scheduling";
+import { format } from "date-fns";
+
+/** "none" | "24" | "48" (hạn tương đối, giờ) | "date" (ngày giờ cụ thể) */
+type DeadlineMode = "none" | `${(typeof DEADLINE_OFFSETS)[number]}` | "date";
 
 type Props = {
   open: boolean;
@@ -58,6 +64,9 @@ export function TaskDialog({
   const [days, setDays] = useState<number[]>([]);
   const [startTime, setStartTime] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [deadlineMode, setDeadlineMode] = useState<DeadlineMode>("none");
+  // Ngày của task 1 lần (để tính hạn 24h/48h và tạo instance đúng ngày)
+  const [baseDate, setBaseDate] = useState("");
   const [reminder, setReminder] = useState<number | "">("");
   const [projectId, setProjectId] = useState<string>("__none");
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
@@ -73,7 +82,26 @@ export function TaskDialog({
       setRecurrence(task.recurrence);
       setDays(task.recurrence_days ?? []);
       setStartTime(task.start_time?.slice(0, 5) ?? "");
-      setDeadline(task.deadline ? task.deadline.slice(0, 16) : "");
+      setDeadline(task.deadline ? format(new Date(task.deadline), "yyyy-MM-dd'T'HH:mm") : "");
+      setDeadlineMode(
+        task.deadline_offset_hours
+          ? (String(task.deadline_offset_hours) as DeadlineMode)
+          : task.deadline
+            ? "date"
+            : "none",
+      );
+      setBaseDate(defaultDate ? fmtDate(defaultDate) : "");
+      if (task.recurrence === "none") {
+        supabase
+          .from("task_instances")
+          .select("scheduled_date")
+          .eq("task_id", task.id)
+          .order("scheduled_date", { ascending: false })
+          .limit(1)
+          .then(({ data }) => {
+            if (data?.[0]) setBaseDate(data[0].scheduled_date);
+          });
+      }
       setReminder(task.reminder_minutes ?? "");
       setProjectId(task.project_id ?? "__none");
       // load labels for this task
@@ -93,6 +121,8 @@ export function TaskDialog({
       setDays([]);
       setStartTime("");
       setDeadline(defaultDate ? `${fmtDate(defaultDate)}T18:00` : "");
+      setDeadlineMode(defaultDate ? "date" : "none");
+      setBaseDate(defaultDate ? fmtDate(defaultDate) : "");
       setReminder("");
       setProjectId("__none");
       setSelectedLabels([]);
@@ -116,7 +146,23 @@ export function TaskDialog({
       toast.error("Chọn ít nhất 1 thứ trong tuần");
       return;
     }
+    if (deadlineMode === "date" && !deadline) {
+      toast.error("Chọn ngày giờ deadline");
+      return;
+    }
     setBusy(true);
+    const offset = deadlineMode === "none" || deadlineMode === "date" ? null : Number(deadlineMode);
+    const oneOffDate =
+      deadlineMode === "date" ? deadline.slice(0, 10) : baseDate || fmtDate(new Date());
+    const startTimeDb = startTime ? `${startTime}:00` : null;
+    let deadlineIso: string | null = null;
+    if (deadlineMode === "date") deadlineIso = new Date(deadline).toISOString();
+    else if (offset && recurrence === "none")
+      deadlineIso =
+        occurrenceDeadline(
+          { deadline: null, deadline_offset_hours: offset, start_time: startTimeDb },
+          oneOffDate,
+        )?.toISOString() ?? null;
     const payload = {
       user_id: user.id,
       title: title.trim(),
@@ -125,8 +171,9 @@ export function TaskDialog({
       estimate_minutes: estimate,
       recurrence,
       recurrence_days: recurrence === "weekly" ? days : [],
-      start_time: startTime ? `${startTime}:00` : null,
-      deadline: deadline ? new Date(deadline).toISOString() : null,
+      start_time: startTimeDb,
+      deadline: deadlineIso,
+      deadline_offset_hours: offset,
       reminder_minutes: reminder === "" ? null : Number(reminder),
       project_id: projectId === "__none" ? null : projectId,
     };
@@ -162,11 +209,7 @@ export function TaskDialog({
 
     // For one-off task: create an instance on its date
     if (recurrence === "none" && taskId) {
-      const date = deadline
-        ? deadline.slice(0, 10)
-        : defaultDate
-          ? fmtDate(defaultDate)
-          : fmtDate(new Date());
+      const date = oneOffDate;
       await supabase.from("task_instances").upsert(
         {
           user_id: user.id,
@@ -318,6 +361,27 @@ export function TaskDialog({
             </div>
             <div className="space-y-2">
               <Label>Deadline</Label>
+              <Select
+                value={deadlineMode}
+                onValueChange={(v) => setDeadlineMode(v as DeadlineMode)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Không có</SelectItem>
+                  {DEADLINE_OFFSETS.map((h) => (
+                    <SelectItem key={h} value={String(h)}>
+                      Trong {h}h
+                    </SelectItem>
+                  ))}
+                  <SelectItem value="date">Ngày cụ thể</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {deadlineMode === "date" && (
+            <div className="space-y-1">
               <Input
                 type="datetime-local"
                 value={deadline}
@@ -325,11 +389,28 @@ export function TaskDialog({
               />
               {recurrence !== "none" && (
                 <p className="text-[11px] text-muted-foreground">
-                  Hạn chót chung cho cả chuỗi lặp (tuỳ chọn).
+                  Hạn chót chung cho cả chuỗi lặp. Muốn mỗi lần có hạn riêng, chọn 24h hoặc 48h.
                 </p>
               )}
             </div>
-          </div>
+          )}
+          {deadlineMode !== "none" && deadlineMode !== "date" && (
+            <p className="text-[11px] text-muted-foreground -mt-2">
+              {recurrence !== "none"
+                ? `Mỗi lần lặp có hạn riêng: ${deadlineMode}h tính từ giờ bắt đầu của lần đó (không đặt giờ thì tính từ đầu ngày).`
+                : `Hạn: ${format(
+                    occurrenceDeadline(
+                      {
+                        deadline: null,
+                        deadline_offset_hours: Number(deadlineMode),
+                        start_time: startTime || null,
+                      },
+                      baseDate || fmtDate(new Date()),
+                    )!,
+                    "HH:mm dd/MM",
+                  )} (${deadlineMode}h tính từ giờ bắt đầu, không đặt giờ thì tính từ đầu ngày).`}
+            </p>
+          )}
           <div className="space-y-2">
             <Label>Nhắc trước (phút)</Label>
             <Input

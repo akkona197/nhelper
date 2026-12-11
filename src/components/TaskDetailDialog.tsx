@@ -90,11 +90,17 @@ export function TaskDetailDialog({ open, onOpenChange, task, onSaved }: Props) {
                   : `Hằng tuần: ${task.recurrence_days.map((d) => DOW_SHORT[d]).join(", ")}`}
               </Badge>
             )}
-            {task.deadline && (
+            {task.deadline_offset_hours && task.recurrence !== "none" ? (
               <Badge variant="outline" className="gap-1">
-                <CalendarDays className="size-3" />
-                {format(new Date(task.deadline), "dd/MM HH:mm", { locale: vi })}
+                <CalendarDays className="size-3" /> Hạn {task.deadline_offset_hours}h mỗi lần
               </Badge>
+            ) : (
+              task.deadline && (
+                <Badge variant="outline" className="gap-1">
+                  <CalendarDays className="size-3" />
+                  {format(new Date(task.deadline), "dd/MM HH:mm", { locale: vi })}
+                </Badge>
+              )
             )}
             {task.reminder_minutes != null && (
               <Badge variant="outline" className="gap-1">

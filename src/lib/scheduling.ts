@@ -16,6 +16,7 @@ export type TaskRow = {
   recurrence_start_date: string | null;
   recurrence_end_date: string | null;
   deadline: string | null;
+  deadline_offset_hours?: number | null; // hạn tương đối cho từng lần (24, 48...)
   reminder_minutes: number | null;
   color: string | null;
   project_id: string | null;
@@ -93,3 +94,26 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
 };
 
 export const DOW_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+
+/** Các mốc hạn tương đối có sẵn trong form. */
+export const DEADLINE_OFFSETS = [24, 48] as const;
+
+/**
+ * Hạn của một lần cụ thể (theo ngày dateStr "yyyy-MM-dd").
+ * - Có deadline_offset_hours: ngày đó + giờ bắt đầu (không có giờ → 00:00) + số giờ.
+ *   Ví dụ 24h không có giờ bắt đầu = hết ngày đó; 48h = hết ngày hôm sau.
+ * - Không có: dùng deadline cố định của task (nếu có).
+ */
+export function occurrenceDeadline(
+  task: Pick<TaskRow, "deadline" | "deadline_offset_hours" | "start_time">,
+  dateStr: string,
+  scheduledTime?: string | null,
+): Date | null {
+  if (task.deadline_offset_hours) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const [hh, mm] = (scheduledTime || task.start_time || "00:00").split(":").map(Number);
+    const base = new Date(y, m - 1, d, hh, mm, 0, 0);
+    return new Date(base.getTime() + task.deadline_offset_hours * 3_600_000);
+  }
+  return task.deadline ? new Date(task.deadline) : null;
+}

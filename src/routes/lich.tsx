@@ -39,6 +39,7 @@ import {
   fmtDate,
   getWeekDays,
   getWeekStart,
+  occurrenceDeadline,
   taskOccursOn,
   WEEK_STARTS_ON,
   type InstanceRow,
@@ -725,6 +726,15 @@ function WeekView() {
                   {items.map(({ task, instance }) => {
                     const project = task.project_id ? projectById[task.project_id] : null;
                     const taskLabelIds = taskLabels[task.id] ?? [];
+                    const due =
+                      task.deadline_offset_hours || task.recurrence === "none"
+                        ? occurrenceDeadline(
+                            task,
+                            instance?.scheduled_date ?? dStr,
+                            instance?.scheduled_time,
+                          )
+                        : null;
+                    const overdue = !!due && !instance?.is_done && due.getTime() < Date.now();
                     return (
                       <div
                         key={`${task.id}-${dStr}`}
@@ -788,6 +798,15 @@ function WeekView() {
                                 </span>
                               )}
                               <span>{instance?.estimate_minutes ?? task.estimate_minutes}m</span>
+                              {due && (
+                                <span
+                                  className={`flex items-center gap-0.5 ${overdue ? "text-destructive font-semibold" : ""}`}
+                                  title={overdue ? "Đã quá hạn" : "Deadline"}
+                                >
+                                  <AlarmClock className="size-2.5" />
+                                  {format(due, "HH:mm dd/MM")}
+                                </span>
+                              )}
                               {task.recurrence !== "none" && (
                                 <span className="px-1 rounded bg-primary/15 text-primary">↻</span>
                               )}
