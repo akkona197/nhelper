@@ -103,4 +103,4 @@ I own the problem definition, requirements and the design decisions above. The c
 ## Author
 
 Phan Nguyen Yen Nhi, QA Team Lead in customer service operations, building tools for CX teams.
-[LinkedIn](https://www.linkedin.com/in/nhi-phan-29b369195/)
+[LinkedIn](https://www.linkedin.com/in/nhiphan197/)
