@@ -10,6 +10,8 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Export all tables to JSON
         env:
           # Set in Settings > Secrets and variables > Actions. Do not hardcode the project URL:
@@ -25,30 +27,11 @@ jobs:
               exit 1
             fi
           done
-          TABLES="profiles projects labels tasks task_instances task_labels task_notes board_notes notifications feedback"
           mkdir -p backups
           DATE="$(date -u +%Y-%m-%d)"
           OUT="backups/backup-${DATE}.json"
-          echo "{" > "$OUT"
-          echo "  \"exported_at\": \"$(date -u +%FT%TZ)\"," >> "$OUT"
-          echo "  \"project\": \"nhelper / Master Task\"," >> "$OUT"
-          echo "  \"tables\": {" >> "$OUT"
-          first=1
-          for t in $TABLES; do
-            echo "Fetching $t ..."
-            data="$(curl -fsS "${SUPABASE_URL}/rest/v1/${t}?select=*" \
-              -H "apikey: ${SERVICE_KEY}" \
-              -H "Authorization: Bearer ${SERVICE_KEY}")"
-            if [ "$first" -eq 0 ]; then echo "," >> "$OUT"; fi
-            first=0
-            printf '    "%s": %s' "$t" "$data" >> "$OUT"
-          done
-          echo "" >> "$OUT"
-          echo "  }" >> "$OUT"
-          echo "}" >> "$OUT"
-          # Chuẩn hoá + kiểm tra JSON hợp lệ
-          jq . "$OUT" > "${OUT}.tmp" && mv "${OUT}.tmp" "$OUT"
-          echo "SIZE=$(wc -c < "$OUT") bytes"
+          # Lấy theo trang và đối chiếu số dòng: xem scripts/backup-export.sh
+          OUT="$OUT" ./scripts/backup-export.sh
           # This repo is public: workflow artifacts are downloadable by other GitHub users.
           # Encrypt the dump so only the passphrase holder can read user data.
           gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
