@@ -4,7 +4,13 @@ import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { fmtDate, taskOccursOn, type TaskRow } from "@/lib/scheduling";
+import {
+  fmtDate,
+  itemsForDay,
+  summarizeDay,
+  type InstanceRow,
+  type TaskRow,
+} from "@/lib/scheduling";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Calendar,
@@ -153,34 +159,18 @@ function greeting(hour: number): string {
 
 type DayCount = { total: number; done: number };
 
-/** Số việc hôm nay: task lặp rơi vào hôm nay + task một lần được xếp vào hôm nay. */
+/** Số việc hôm nay, tính bằng itemsForDay để luôn khớp với Lịch và Workload. */
 async function loadTodayCount(): Promise<DayCount | null> {
   const today = new Date();
-  const todayStr = fmtDate(today);
   const [{ data: t, error: e1 }, { data: ins, error: e2 }] = await Promise.all([
-    supabase
-      .from("tasks")
-      .select("id, recurrence, recurrence_days, recurrence_start_date, recurrence_end_date"),
-    supabase.from("task_instances").select("task_id, is_done").eq("scheduled_date", todayStr),
+    supabase.from("tasks").select("*"),
+    supabase.from("task_instances").select("*").eq("scheduled_date", fmtDate(today)),
   ]);
   if (e1 || e2) return null;
-  const tasks = (t ?? []) as unknown as TaskRow[];
-  const instances = (ins ?? []) as { task_id: string; is_done: boolean }[];
-  const byId = new Map(tasks.map((x) => [x.id, x]));
-  let total = 0;
-  let done = 0;
-  tasks.forEach((task) => {
-    if (task.recurrence === "none" || !taskOccursOn(task, today)) return;
-    total += 1;
-    if (instances.some((i) => i.task_id === task.id && i.is_done)) done += 1;
-  });
-  instances.forEach((inst) => {
-    const task = byId.get(inst.task_id);
-    if (!task || task.recurrence !== "none") return;
-    total += 1;
-    if (inst.is_done) done += 1;
-  });
-  return { total, done };
+  const { count, done } = summarizeDay(
+    itemsForDay((t as TaskRow[]) ?? [], (ins as InstanceRow[]) ?? [], today),
+  );
+  return { total: count, done };
 }
 
 function todayLine(c: DayCount): string {
@@ -244,7 +234,7 @@ function Home() {
         </div>
 
         {/* Câu quote động lực */}
-        <div className="relative rounded-2xl border bg-muted/40 px-10 py-6 text-center mb-10">
+        <div className="relative rounded-2xl border bg-muted/40 px-6 sm:px-10 pt-9 pb-6 sm:py-6 text-center mb-10">
           <blockquote key={qi} className="animate-in fade-in duration-700">
             <p className="text-base sm:text-lg font-medium italic text-foreground/90">
               “{quote.text}”
