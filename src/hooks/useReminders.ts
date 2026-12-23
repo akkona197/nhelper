@@ -99,8 +99,32 @@ export function useReminders() {
         }
       });
 
+      // Task một lần có deadline: instance của nó có thể nằm ở ngày khác hôm nay/ngày mai,
+      // nên phải hỏi riêng database xem việc đã xong chưa. Thiếu bước này thì việc đã tick xong
+      // vẫn bị nhắc "Sắp tới".
+      const dueOneOffIds = checks
+        .filter((c) => {
+          if (c.task.recurrence !== "none") return false;
+          const remindAt = c.when.getTime() - (c.task.reminder_minutes ?? 0) * 60_000;
+          return now.getTime() >= remindAt && now <= c.when;
+        })
+        .map((c) => c.task.id);
+      const doneOneOff = new Set<string>();
+      if (dueOneOffIds.length > 0) {
+        const { data: doneRows, error: doneErr } = await supabase
+          .from("task_instances")
+          .select("task_id")
+          .in("task_id", dueOneOffIds)
+          .eq("is_done", true);
+        if (cancelled) return;
+        // Không đọc được trạng thái thì bỏ lượt này, phút sau thử lại, tránh nhắc sai.
+        if (doneErr) return;
+        (doneRows ?? []).forEach((r) => doneOneOff.add(r.task_id));
+      }
+
       for (const c of checks) {
         if (c.instance?.is_done) continue;
+        if (doneOneOff.has(c.task.id)) continue;
         if (fired.current.has(c.key)) continue;
         const remindAt = new Date(c.when.getTime() - (c.task.reminder_minutes ?? 0) * 60_000);
         // Bỏ qua nếu DB đã có thông báo cho đúng lần nhắc này (chống trùng qua reload/nhiều tab)
