@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import {
   usePreferences,
@@ -22,6 +22,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { useUsageConsent } from "@/hooks/useUsageConsent";
+import { flush as flushUsage } from "@/lib/analytics";
 import { Sun, Moon, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 
 export const Route = createFileRoute("/profile")({
@@ -33,6 +36,9 @@ export const Route = createFileRoute("/profile")({
     </RequireAuth>
   ),
 });
+
+// Bảng usage_events chưa có trong kiểu sinh tự động.
+const usageDb = supabase as unknown as { from: (t: string) => any };
 
 const SIGNED_URL_TTL = 60 * 60 * 24 * 365; // 1 year
 
@@ -181,6 +187,101 @@ function ProfilePage() {
       </div>
 
       <PreferencesCard />
+      <UsageDataCard />
+    </div>
+  );
+}
+
+/** Dữ liệu sử dụng: người dùng thấy rõ app ghi gì, bật tắt và xoá được dữ liệu của mình. */
+function UsageDataCard() {
+  const { user } = useAuth();
+  const { consent, choose } = useUsageConsent();
+  const [count, setCount] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const refreshCount = useCallback(async () => {
+    if (!user) return;
+    const { count: n, error } = await usageDb
+      .from("usage_events")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+    setCount(error ? null : (n ?? 0));
+  }, [user]);
+
+  useEffect(() => {
+    if (consent === "yes" || consent === "no" || consent === "unset") void refreshCount();
+  }, [consent, refreshCount]);
+
+  // Database chưa hỗ trợ (hoặc đang tải): không hiện thẻ, tránh nút bấm không có tác dụng.
+  if (consent === "loading" || consent === "unavailable") return null;
+
+  async function toggle(next: boolean) {
+    setBusy(true);
+    const ok = await choose(next);
+    setBusy(false);
+    if (!ok) toast.error("Chưa lưu được lựa chọn. Bạn thử lại sau nhé.");
+    else toast.success(next ? "Đã bật ghi dữ liệu sử dụng" : "Đã tắt ghi dữ liệu sử dụng");
+  }
+
+  async function removeAll() {
+    if (!user) return;
+    if (!window.confirm("Xoá toàn bộ dữ liệu sử dụng đã ghi của bạn? Không khôi phục được."))
+      return;
+    setBusy(true);
+    await flushUsage();
+    const { error } = await usageDb.from("usage_events").delete().eq("user_id", user.id);
+    setBusy(false);
+    if (error) {
+      toast.error("Chưa xoá được. Bạn thử lại sau nhé.");
+      return;
+    }
+    toast.success("Đã xoá dữ liệu sử dụng của bạn");
+    void refreshCount();
+  }
+
+  return (
+    <div className="surface rounded-xl border p-6 space-y-4 mt-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold">Dữ liệu sử dụng</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Cho phép app ghi lại cách bạn dùng để cải tiến sản phẩm.
+          </p>
+        </div>
+        <Switch
+          checked={consent === "yes"}
+          disabled={busy}
+          onCheckedChange={toggle}
+          aria-label="Cho phép ghi dữ liệu sử dụng"
+        />
+      </div>
+      <div className="grid sm:grid-cols-2 gap-4 text-sm">
+        <div>
+          <div className="font-medium mb-1">App ghi</div>
+          <ul className="list-disc pl-5 text-muted-foreground space-y-0.5">
+            <li>Bạn mở màn hình nào, lúc nào</li>
+            <li>Lúc bạn tạo, hoàn thành một việc</li>
+            <li>Loại việc: lặp hay một lần, độ ưu tiên, số phút ước tính</li>
+            <li>Lúc bạn dùng AI Inbox, gửi góp ý</li>
+          </ul>
+        </div>
+        <div>
+          <div className="font-medium mb-1">App không ghi</div>
+          <ul className="list-disc pl-5 text-muted-foreground space-y-0.5">
+            <li>Tiêu đề, mô tả, ghi chú của việc</li>
+            <li>Nội dung bạn dán vào AI Inbox</li>
+            <li>Nội dung bảng ghim và ảnh</li>
+          </ul>
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 flex-wrap border-t pt-4">
+        <span className="text-sm text-muted-foreground">
+          {count === null ? "Chưa đọc được số dòng đã ghi" : `Đã ghi ${count} dòng về bạn`}
+        </span>
+        <Button variant="outline" size="sm" disabled={busy || !count} onClick={removeAll}>
+          Xoá dữ liệu đã ghi
+        </Button>
+      </div>
     </div>
   );
 }

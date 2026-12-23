@@ -16,6 +16,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { Sparkles, Plus, Loader2, Inbox as InboxIcon } from "lucide-react";
 import { fmtDate, type Priority } from "@/lib/scheduling";
 
@@ -79,6 +80,10 @@ function InboxPage() {
       }
       if ((data as any)?.error) throw new Error((data as any).error);
       setResults(((data as any)?.tasks ?? []) as Suggestion[]);
+      track("inbox_parsed", {
+        chars: text.length,
+        task_count: ((data as any)?.tasks ?? []).length,
+      });
       if (((data as any)?.tasks ?? []).length === 0)
         toast("Không tìm thấy task nào trong đoạn này.");
     } catch (e) {
@@ -118,6 +123,14 @@ function InboxPage() {
       task_id: task.id,
       scheduled_date: date,
       estimate_minutes: s.estimate_minutes || 30,
+    });
+    track("inbox_task_added", { priority: s.priority, has_deadline: Boolean(s.deadline) });
+    track("task_created", {
+      source: "inbox",
+      recurrence: "none",
+      priority: s.priority,
+      estimate_minutes: s.estimate_minutes || 30,
+      has_deadline: Boolean(s.deadline),
     });
     setResults((arr) => arr.filter((_, i) => i !== idx));
     toast.success(`Đã thêm: ${s.title}`);

@@ -10,17 +10,17 @@ TanStack Start + React 19 + TypeScript + Tailwind 4 + shadcn/ui. Dữ liệu: Su
 
 ## Bản đồ thư mục: việc gì nằm ở đâu
 
-| Thư mục                      | Chứa gì                                            | Quy tắc                                                      |
-| ---------------------------- | -------------------------------------------------- | ------------------------------------------------------------ |
-| `src/lib/`                   | Logic thuần, không React, không gọi Supabase       | Mọi quy tắc nghiệp vụ nằm ở đây và phải có test `*.test.ts`  |
-| `src/routes/`                | Mỗi file một màn hình                              | Màn hình chỉ lấy dữ liệu, gọi hàm trong `lib/`, vẽ giao diện |
-| `src/components/`            | Thành phần dùng chung giữa các màn hình            | `ui/` là shadcn, không sửa tay                               |
-| `src/context/`               | Trạng thái toàn app: đăng nhập, tuỳ chọn giao diện |                                                              |
-| `src/hooks/`                 | Hook dùng chung (nhắc việc)                        |                                                              |
-| `src/integrations/supabase/` | Client và kiểu dữ liệu sinh tự động                | Không sửa tay                                                |
-| `supabase/migrations/`       | Lịch sử thay đổi database                          | Chỉ thêm file mới, không sửa file cũ                         |
-| `supabase/functions/`        | Edge Function (`parse-tasks` cho AI Inbox)         | Deploy tay: `supabase functions deploy parse-tasks`          |
-| `supabase/tests/`            | Test RLS và trigger                                | Bảng mới phải có test                                        |
+| Thư mục                      | Chứa gì                                                                      | Quy tắc                                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/lib/`                   | Logic không phụ thuộc React. Hàm tính toán phải thuần và có test `*.test.ts` | Mọi quy tắc nghiệp vụ nằm ở đây. `analytics.ts` là module duy nhất trong thư mục này được gọi Supabase |
+| `src/routes/`                | Mỗi file một màn hình                                                        | Màn hình chỉ lấy dữ liệu, gọi hàm trong `lib/`, vẽ giao diện                                           |
+| `src/components/`            | Thành phần dùng chung giữa các màn hình                                      | `ui/` là shadcn, không sửa tay                                                                         |
+| `src/context/`               | Trạng thái toàn app: đăng nhập, tuỳ chọn giao diện                           |                                                                                                        |
+| `src/hooks/`                 | Hook dùng chung (nhắc việc)                                                  |                                                                                                        |
+| `src/integrations/supabase/` | Client và kiểu dữ liệu sinh tự động                                          | Không sửa tay                                                                                          |
+| `supabase/migrations/`       | Lịch sử thay đổi database                                                    | Chỉ thêm file mới, không sửa file cũ                                                                   |
+| `supabase/functions/`        | Edge Function (`parse-tasks` cho AI Inbox)                                   | Deploy tay: `supabase functions deploy parse-tasks`                                                    |
+| `supabase/tests/`            | Test RLS và trigger                                                          | Bảng mới phải có test                                                                                  |
 
 ## Luật để các phần không chạm vào nhau
 
@@ -31,6 +31,8 @@ TanStack Start + React 19 + TypeScript + Tailwind 4 + shadcn/ui. Dữ liệu: Su
 5. **Khoá bí mật không vào repo và không vào code trình duyệt.** Trình duyệt chỉ dùng publishable key. `ANTHROPIC_API_KEY` chỉ nằm trong secret của Edge Function.
 6. **Không commit thẳng vào `main`.** Mỗi thay đổi một nhánh, một pull request, CI xanh rồi merge.
 7. **Lời báo lỗi cho người dùng viết bằng tiếng Việt, nói rõ chuyện gì và làm gì tiếp.** Không hiện nguyên `error.message` của thư viện.
+
+8. **Dữ liệu sử dụng chỉ ghi qua `track()`** (`src/lib/analytics.ts`), không tự insert vào `usage_events`. Không đưa nội dung của người dùng vào `props`. Sự kiện mới phải được thêm vào `docs/DATA.md`.
 
 ## Trước khi mở pull request
 

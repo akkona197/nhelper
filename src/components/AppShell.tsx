@@ -23,6 +23,8 @@ import { useReminders } from "@/hooks/useReminders";
 import { Mascot } from "@/components/Mascot";
 import { Tour } from "@/components/Tour";
 import { Welcome } from "@/components/Welcome";
+import { UsageConsent } from "@/components/UsageConsent";
+import { track } from "@/lib/analytics";
 
 const NAV = [
   { to: "/", label: "Trang chủ", icon: Home },
@@ -86,6 +88,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       .eq("is_read", false)
       .then(({ count }) => setUnread(count ?? 0));
   }, [user, loc.pathname]);
+
+  // Dữ liệu sử dụng: mỗi lần đổi màn hình ghi một screen_view (chỉ khi người dùng đã đồng ý).
+  useEffect(() => {
+    track("screen_view");
+  }, [loc.pathname]);
 
   const initial = (profile?.display_name || user?.email || "?").charAt(0).toUpperCase();
 
@@ -205,6 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Mascot />
       <Tour />
       <Welcome />
+      <UsageConsent />
     </div>
   );
 }

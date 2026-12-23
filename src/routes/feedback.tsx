@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { track } from "@/lib/analytics";
 import { MessageSquare, Bug, Lightbulb, MessageCircle, Send, CheckCircle2 } from "lucide-react";
 
 const db = supabase as unknown as { from: (t: string) => any };
@@ -66,6 +67,7 @@ function FeedbackPage() {
       );
       return;
     }
+    track("feedback_sent", { kind });
     setMessage("");
     setDone(true);
     toast.success("Cảm ơn bạn đã góp ý!");

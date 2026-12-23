@@ -34,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { NotesPanel } from "@/components/NotesPanel";
+import { track } from "@/lib/analytics";
 import { OverdueSheet } from "@/components/OverdueSheet";
 import {
   fmtDate,
@@ -399,6 +400,10 @@ function WeekView() {
         completed_at: new Date().toISOString(),
       });
     }
+    track(becomingDone ? "task_done" : "task_undone", {
+      recurrence: task.recurrence,
+      priority: task.priority,
+    });
     reload();
   }
 
