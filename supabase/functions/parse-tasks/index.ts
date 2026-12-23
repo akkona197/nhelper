@@ -10,6 +10,15 @@ const corsHeaders = {
 const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
 // Haiku 5.5: model re & nhanh, du cho tac vu boc tach task. Doi qua env ANTHROPIC_MODEL neu can.
 const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-haiku-5-5";
+// Gioi han do dai dau vao: chan viec dan van ban rat dai lam ton chi phi API.
+const MAX_MESSAGE_CHARS = 8000;
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -18,11 +27,16 @@ serve(async (req) => {
 
   try {
     const { message, now } = await req.json();
-    if (!message || typeof message !== "string") {
-      return new Response(JSON.stringify({ error: "message is required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return json({ error: "message is required" }, 400);
+    }
+    if (message.length > MAX_MESSAGE_CHARS) {
+      return json(
+        {
+          error: `Đoạn văn quá dài (tối đa ${MAX_MESSAGE_CHARS} ký tự). Hãy chia nhỏ rồi thử lại.`,
+        },
+        413,
+      );
     }
 
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
@@ -33,7 +47,13 @@ serve(async (req) => {
       });
     }
 
-    const referenceTime = now || new Date().toISOString();
+    // "now" do client gui len va duoc chen vao system prompt, nen chi nhan gia tri
+    // la mot moc thoi gian hop le; moi thu khac bi thay bang gio cua server.
+    const clientNow = typeof now === "string" ? new Date(now) : null;
+    const referenceTime =
+      clientNow && !Number.isNaN(clientNow.getTime())
+        ? clientNow.toISOString()
+        : new Date().toISOString();
 
     const systemPrompt = `Bạn là trợ lý bóc tách công việc từ tin nhắn/email mà người khác giao. Người dùng dán vào một đoạn văn (tiếng Việt hoặc Anh). Trích xuất các ĐẦU VIỆC cần làm và CHỈ trả về JSON đúng schema.
 
@@ -112,9 +132,10 @@ Output:
     const raw = await resp.text();
     if (!resp.ok) {
       console.error("Anthropic API error", resp.status, raw);
-      return new Response(
-        JSON.stringify({ error: "AI service error", detail: raw.slice(0, 500) }),
-        { status: resp.status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      // Chi tiet loi chi ghi vao log server, khong tra ve trinh duyet.
+      return json(
+        { error: "Dịch vụ AI đang lỗi, bạn thử lại sau ít phút." },
+        resp.status === 429 ? 429 : 502,
       );
     }
 
@@ -123,10 +144,7 @@ Output:
       data = JSON.parse(raw);
     } catch {
       console.error("Anthropic non-JSON", raw.slice(0, 500));
-      return new Response(
-        JSON.stringify({ error: "AI service error", detail: raw.slice(0, 500) }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return json({ error: "Dịch vụ AI đang lỗi, bạn thử lại sau ít phút." }, 502);
     }
 
     if (data?.stop_reason === "refusal") {
@@ -149,10 +167,7 @@ Output:
     }
 
     if (!parsed) {
-      return new Response(
-        JSON.stringify({ error: "AI service error", detail: "empty/invalid output" }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return json({ error: "Dịch vụ AI đang lỗi, bạn thử lại sau ít phút." }, 502);
     }
 
     const tasks = Array.isArray(parsed?.tasks) ? parsed.tasks : [];
@@ -162,9 +177,6 @@ Output:
     });
   } catch (e) {
     console.error("parse-tasks error", e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return json({ error: "Có lỗi khi xử lý, bạn thử lại sau ít phút." }, 500);
   }
 });

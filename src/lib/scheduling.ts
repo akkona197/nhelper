@@ -87,6 +87,45 @@ export function taskOccursOn(task: TaskRow, date: Date): boolean {
   return false;
 }
 
+export type DayItem = { task: TaskRow; instance?: InstanceRow };
+
+/**
+ * Danh sách việc của một ngày. Đây là nơi DUY NHẤT định nghĩa "ngày này có những việc gì":
+ * - task lặp lại: xuất hiện nếu taskOccursOn(task, date), kèm instance của đúng ngày đó (nếu có)
+ * - task một lần: xuất hiện theo instance được xếp vào ngày đó
+ * Kết quả xếp theo giờ (instance.scheduled_time, rồi task.start_time), việc không có giờ nằm cuối.
+ * Lịch, Workload và Trang chủ đều phải gọi hàm này, không tự viết lại vòng lặp.
+ */
+export function itemsForDay(tasks: TaskRow[], instances: InstanceRow[], date: Date): DayItem[] {
+  const dStr = fmtDate(date);
+  const todays = instances.filter((i) => i.scheduled_date === dStr);
+  const instByTask = new Map(todays.map((i) => [i.task_id, i]));
+  const taskById = new Map(tasks.map((t) => [t.id, t]));
+  const items: DayItem[] = [];
+  tasks.forEach((task) => {
+    if (task.recurrence === "none" || !taskOccursOn(task, date)) return;
+    items.push({ task, instance: instByTask.get(task.id) });
+  });
+  todays.forEach((instance) => {
+    const task = taskById.get(instance.task_id);
+    if (!task || task.recurrence !== "none") return;
+    items.push({ task, instance });
+  });
+  const timeOf = (it: DayItem) => it.instance?.scheduled_time || it.task.start_time || "99:99";
+  return items.sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
+}
+
+/** Tổng hợp một ngày: số việc, số việc đã xong, tổng phút ước tính. */
+export function summarizeDay(items: DayItem[]): { count: number; done: number; minutes: number } {
+  let done = 0;
+  let minutes = 0;
+  items.forEach(({ task, instance }) => {
+    if (instance?.is_done) done += 1;
+    minutes += instance?.estimate_minutes ?? task.estimate_minutes;
+  });
+  return { count: items.length, done, minutes };
+}
+
 export const PRIORITY_LABEL: Record<Priority, string> = {
   high: "Cao",
   medium: "Trung bình",
