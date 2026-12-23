@@ -19,7 +19,9 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
+import { track } from "@/lib/analytics";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import {
   DOW_SHORT,
   type Recurrence,
@@ -191,18 +193,28 @@ export function TaskDialog({
     if (task) {
       const { error } = await supabase.from("tasks").update(payload).eq("id", task.id);
       if (error) {
-        toast.error(error.message);
+        toast.error(friendlyError(error));
         setBusy(false);
         return;
       }
     } else {
       const { data, error } = await supabase.from("tasks").insert(payload).select("id").single();
       if (error) {
-        toast.error(error.message);
+        toast.error(friendlyError(error));
         setBusy(false);
         return;
       }
       taskId = data.id;
+      track("task_created", {
+        source: "form",
+        recurrence,
+        priority,
+        estimate_minutes: estimate,
+        has_deadline: Boolean(deadlineIso || offset),
+        has_reminder: reminder !== "",
+        has_project: projectId !== "__none",
+        label_count: selectedLabels.length,
+      });
     }
 
     // Sync labels

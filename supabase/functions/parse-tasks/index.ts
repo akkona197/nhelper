@@ -10,6 +10,15 @@ const corsHeaders = {
 const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
 // Haiku 5.5: model re & nhanh, du cho tac vu boc tach task. Doi qua env ANTHROPIC_MODEL neu can.
 const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-haiku-5-5";
+// Gioi han do dai dau vao: chan viec dan van ban rat dai lam ton chi phi API.
+const MAX_MESSAGE_CHARS = 8000;
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -18,11 +27,16 @@ serve(async (req) => {
 
   try {
     const { message, now } = await req.json();
-    if (!message || typeof message !== "string") {
-      return new Response(JSON.stringify({ error: "message is required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return json({ error: "message is required" }, 400);
+    }
+    if (message.length > MAX_MESSAGE_CHARS) {
+      return json(
+        {
+          error: `Đoạn văn quá dài (tối đa ${MAX_MESSAGE_CHARS} ký tự). Hãy chia nhỏ rồi thử lại.`,
+        },
+        413,
+      );
     }
 
     const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
@@ -33,7 +47,19 @@ serve(async (req) => {
       });
     }
 
-    const referenceTime = now || new Date().toISOString();
+    // "now" do client gui len va duoc chen vao system prompt, nen chi nhan dung dinh dang
+    // ISO 8601 (gio dia phuong kem do lech mui gio, hoac UTC). Moi thu khac dung gio server.
+    // Giu nguyen chuoi cua client de khong mat mui gio: "ngay mai", "thu 6" phai tinh theo
+    // ngay cua nguoi dung, khong phai ngay UTC.
+    const ISO = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
+    const m = typeof now === "string" ? now.match(ISO) : null;
+    const valid = m && !Number.isNaN(new Date(now).getTime());
+    const referenceTime = valid ? (now as string) : new Date().toISOString();
+    const ref = referenceTime.match(ISO)!;
+    const WEEKDAYS = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+    const weekday =
+      WEEKDAYS[new Date(Date.UTC(Number(ref[1]), Number(ref[2]) - 1, Number(ref[3]))).getUTCDay()];
+    const offset = ref[5] === "Z" ? "+00:00" : ref[5];
 
     const systemPrompt = `Bạn là trợ lý bóc tách công việc từ tin nhắn/email mà người khác giao. Người dùng dán vào một đoạn văn (tiếng Việt hoặc Anh). Trích xuất các ĐẦU VIỆC cần làm và CHỈ trả về JSON đúng schema.
 
@@ -49,7 +75,7 @@ TỪNG TRƯỜNG:
 - description: gộp đủ ngữ cảnh quan trọng (kênh, người phụ trách, link, điều kiện). Nếu thông tin thiếu thì để ngắn gọn, KHÔNG bịa thêm. Nếu không có gì để ghi thì để null.
 - priority: "high" nếu có "gấp/urgent/asap/trước hạn...", "low" nếu "khi nào rảnh/khi tiện", còn lại "medium".
 - estimate_minutes: ước lượng thời gian (15, 30, 60, 90, 120...).
-- deadline: chuỗi ISO 8601 có offset, hoặc null. Suy ra từ "thứ 4", "trước thứ 6", "ngày mai 5h chiều", "cuối tuần này"... Mốc thời gian hiện tại: ${referenceTime}. Nếu chỉ có ngày, đặt 18:00. Không rõ thì để null.
+- deadline: chuỗi ISO 8601 có offset, hoặc null. Suy ra từ "thứ 4", "trước thứ 6", "ngày mai 5h chiều", "cuối tuần này"... Mốc thời gian hiện tại theo đồng hồ của người dùng: ${referenceTime} (${weekday}). Mọi deadline phải ghi theo đúng múi giờ ${offset} của người dùng. Nếu chỉ có ngày, đặt 18:00 theo múi giờ đó. Không rõ thì để null.
 - Nếu không có việc rõ ràng, trả {"tasks": []}.
 
 VÍ DỤ:
@@ -112,9 +138,10 @@ Output:
     const raw = await resp.text();
     if (!resp.ok) {
       console.error("Anthropic API error", resp.status, raw);
-      return new Response(
-        JSON.stringify({ error: "AI service error", detail: raw.slice(0, 500) }),
-        { status: resp.status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      // Chi tiet loi chi ghi vao log server, khong tra ve trinh duyet.
+      return json(
+        { error: "Dịch vụ AI đang lỗi, bạn thử lại sau ít phút." },
+        resp.status === 429 ? 429 : 502,
       );
     }
 
@@ -123,10 +150,7 @@ Output:
       data = JSON.parse(raw);
     } catch {
       console.error("Anthropic non-JSON", raw.slice(0, 500));
-      return new Response(
-        JSON.stringify({ error: "AI service error", detail: raw.slice(0, 500) }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return json({ error: "Dịch vụ AI đang lỗi, bạn thử lại sau ít phút." }, 502);
     }
 
     if (data?.stop_reason === "refusal") {
@@ -149,10 +173,7 @@ Output:
     }
 
     if (!parsed) {
-      return new Response(
-        JSON.stringify({ error: "AI service error", detail: "empty/invalid output" }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return json({ error: "Dịch vụ AI đang lỗi, bạn thử lại sau ít phút." }, 502);
     }
 
     const tasks = Array.isArray(parsed?.tasks) ? parsed.tasks : [];
@@ -162,9 +183,6 @@ Output:
     });
   } catch (e) {
     console.error("parse-tasks error", e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return json({ error: "Có lỗi khi xử lý, bạn thử lại sau ít phút." }, 500);
   }
 });

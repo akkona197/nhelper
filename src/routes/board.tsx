@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Pin, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 
 type BoardNote = {
   id: string;
@@ -175,7 +176,7 @@ function BoardPage() {
       .order("created_at", { ascending: true });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(friendlyError(error));
       return;
     }
     setNotes((data ?? []) as BoardNote[]);
@@ -217,7 +218,7 @@ function BoardPage() {
         .select(SELECT_COLS)
         .single();
       if (error) {
-        toast.error(error.message);
+        toast.error(friendlyError(error));
         return;
       }
       setNotes((n) => [...n, data as BoardNote]);
@@ -228,13 +229,13 @@ function BoardPage() {
   async function updateNote(id: string, patch: Partial<BoardNote>) {
     setNotes((n) => n.map((x) => (x.id === id ? { ...x, ...patch } : x)));
     const { error } = await db.from("board_notes").update(patch).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(friendlyError(error));
   }
 
   async function removeNote(id: string) {
     setNotes((n) => n.filter((x) => x.id !== id));
     const { error } = await db.from("board_notes").delete().eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(friendlyError(error));
   }
 
   // Ctrl+V dán ảnh: có textarea đang focus -> gắn vào note đó; không -> tạo note ảnh mới

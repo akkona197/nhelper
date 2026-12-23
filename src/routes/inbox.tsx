@@ -16,8 +16,10 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
+import { track } from "@/lib/analytics";
 import { Sparkles, Plus, Loader2, Inbox as InboxIcon } from "lucide-react";
-import { fmtDate, type Priority } from "@/lib/scheduling";
+import { fmtDate, localIsoWithOffset, toLocalInputValue, type Priority } from "@/lib/scheduling";
 
 type Suggestion = {
   title: string;
@@ -36,6 +38,9 @@ export const Route = createFileRoute("/inbox")({
     </RequireAuth>
   ),
 });
+
+// Khớp với giới hạn trong supabase/functions/parse-tasks
+const MAX_MESSAGE_CHARS = 8000;
 
 function InboxPage() {
   const { user } = useAuth();
@@ -58,12 +63,36 @@ function InboxPage() {
         return;
       }
       const { data, error } = await supabase.functions.invoke("parse-tasks", {
-        body: { message: text, now: new Date().toISOString() },
+        // Gửi giờ địa phương kèm múi giờ để AI hiểu "ngày mai", "thứ 6" theo ngày của người dùng.
+        body: { message: text, now: localIsoWithOffset(new Date()) },
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      if (error) throw error;
+      if (error) {
+        // Function trả lỗi kèm lời giải thích trong body; lấy ra để hiện cho người dùng
+        // thay vì câu chung chung "non-2xx status code".
+        const ctx = (error as { context?: unknown }).context;
+        if (ctx instanceof Response) {
+          const body = await ctx
+            .clone()
+            .json()
+            .catch(() => null);
+          if (body && typeof body.error === "string") throw new Error(body.error);
+        }
+        throw new Error("Không gọi được AI Inbox, bạn thử lại sau ít phút.");
+      }
       if ((data as any)?.error) throw new Error((data as any).error);
-      setResults(((data as any)?.tasks ?? []) as Suggestion[]);
+      // Chuẩn hoá deadline AI trả về sang giờ địa phương ngay khi nhận: ô nhập ngày giờ hiển thị
+      // đúng giờ của người dùng, và deadline sai định dạng trở thành "không có" thay vì làm lỗi.
+      setResults(
+        (((data as any)?.tasks ?? []) as Suggestion[]).map((t) => ({
+          ...t,
+          deadline: toLocalInputValue(t.deadline),
+        })),
+      );
+      track("inbox_parsed", {
+        chars: text.length,
+        task_count: ((data as any)?.tasks ?? []).length,
+      });
       if (((data as any)?.tasks ?? []).length === 0)
         toast("Không tìm thấy task nào trong đoạn này.");
     } catch (e) {
@@ -79,7 +108,13 @@ function InboxPage() {
 
   async function addOne(s: Suggestion, idx: number) {
     if (!user) return;
-    const date = s.deadline ? s.deadline.slice(0, 10) : fmtDate(new Date());
+    // Xếp việc vào NGÀY ĐỊA PHƯƠNG của deadline. Cắt 10 ký tự đầu của chuỗi ISO sẽ ra ngày
+    // theo múi giờ AI trả về (thường là UTC), lệch một ngày với deadline sau 17:00 UTC.
+    const deadlineDate = s.deadline ? new Date(s.deadline) : null;
+    const date =
+      deadlineDate && !Number.isNaN(deadlineDate.getTime())
+        ? fmtDate(deadlineDate)
+        : fmtDate(new Date());
     const { data: task, error } = await supabase
       .from("tasks")
       .insert({
@@ -90,12 +125,13 @@ function InboxPage() {
         estimate_minutes: s.estimate_minutes || 30,
         recurrence: "none",
         recurrence_days: [],
-        deadline: s.deadline ? new Date(s.deadline).toISOString() : null,
+        deadline:
+          deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null,
       })
       .select("id")
       .single();
     if (error) {
-      toast.error(error.message);
+      toast.error(friendlyError(error));
       return;
     }
     await supabase.from("task_instances").insert({
@@ -103,6 +139,14 @@ function InboxPage() {
       task_id: task.id,
       scheduled_date: date,
       estimate_minutes: s.estimate_minutes || 30,
+    });
+    track("inbox_task_added", { priority: s.priority, has_deadline: Boolean(s.deadline) });
+    track("task_created", {
+      source: "inbox",
+      recurrence: "none",
+      priority: s.priority,
+      estimate_minutes: s.estimate_minutes || 30,
+      has_deadline: Boolean(s.deadline),
     });
     setResults((arr) => arr.filter((_, i) => i !== idx));
     toast.success(`Đã thêm: ${s.title}`);
@@ -132,8 +176,14 @@ function InboxPage() {
           rows={6}
           placeholder="Ví dụ: Em chuẩn bị giúp anh báo cáo Q4 nhé, gửi anh trước thứ 6 tuần này. Hôm nay nhớ gọi cho khách hàng A lúc 4h chiều."
           value={text}
+          maxLength={MAX_MESSAGE_CHARS}
           onChange={(e) => setText(e.target.value)}
         />
+        {text.length > MAX_MESSAGE_CHARS * 0.9 && (
+          <p className="text-xs text-muted-foreground text-right">
+            {text.length}/{MAX_MESSAGE_CHARS} ký tự
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <Button
             variant="ghost"

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "@tanstack/react-router";
@@ -32,7 +33,7 @@ function AuthPage() {
     setBusy(true);
     const { error } = await signIn(email, password);
     setBusy(false);
-    if (error) toast.error(error);
+    if (error) toast.error(friendlyError(error));
     else toast.success("Đăng nhập thành công");
   }
   async function handleSignUp(e: React.FormEvent) {
@@ -40,7 +41,7 @@ function AuthPage() {
     setBusy(true);
     const { error } = await signUp(email, password, name);
     setBusy(false);
-    if (error) toast.error(error);
+    if (error) toast.error(friendlyError(error));
     else toast.success("Tạo tài khoản thành công, kiểm tra email nếu cần xác thực");
   }
 

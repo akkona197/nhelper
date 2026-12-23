@@ -2,7 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { RequireAuth } from "@/components/RequireAuth";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  fmtDate,
+  itemsForDay,
+  summarizeDay,
+  type InstanceRow,
+  type TaskRow,
+} from "@/lib/scheduling";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Calendar,
@@ -13,6 +21,7 @@ import {
   User,
   MessageSquare,
   ChevronRight,
+  RefreshCw,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -25,8 +34,20 @@ export const Route = createFileRoute("/")({
   ),
 });
 
-// Câu quote động lực ngắn nổi tiếng — làm việc, học tập, kỷ luật, kiên trì
-const QUOTES: { text: string; author: string }[] = [
+// Lời động viên nhẹ nhàng (không tác giả) + quote động lực ngắn nổi tiếng
+const QUOTES: { text: string; author?: string }[] = [
+  { text: "Cứ từ từ, mọi thứ rồi cũng ổn thôi." },
+  { text: "Làm xong một việc nhỏ cũng là đã tiến thêm một bước." },
+  { text: "Hôm nay bạn không cần hoàn hảo, chỉ cần bắt đầu." },
+  { text: "Mệt thì nghỉ một chút, rồi mình làm tiếp." },
+  { text: "Từng việc một thôi, không cần vội." },
+  { text: "Bạn đã đi được xa hơn bạn nghĩ rồi đó." },
+  { text: "Chậm mà đều vẫn tới đích." },
+  { text: "Việc khó nhất là bắt đầu, và bạn đang ở đây rồi." },
+  { text: "Một ngày bình thường làm tròn việc của mình đã là một ngày tốt." },
+  { text: "Tự hào về những gì bạn đã làm xong, dù là việc nhỏ." },
+  { text: "Hít một hơi thật sâu, rồi làm việc đầu tiên trước." },
+  { text: "Không sao cả nếu hôm nay chậm hơn hôm qua." },
   { text: "Kỷ luật là cầu nối giữa mục tiêu và thành tựu.", author: "Jim Rohn" },
   { text: "Thành công là tổng của những nỗ lực nhỏ, lặp lại mỗi ngày.", author: "Robert Collier" },
   { text: "Cách để bắt đầu là ngừng nói và bắt tay vào làm.", author: "Walt Disney" },
@@ -136,15 +157,54 @@ function greeting(hour: number): string {
   return "Khuya rồi đó! Nghỉ ngơi sớm để mai bừng năng lượng,";
 }
 
+type DayCount = { total: number; done: number };
+
+/** Số việc hôm nay, tính bằng itemsForDay để luôn khớp với Lịch và Workload. */
+async function loadTodayCount(): Promise<DayCount | null> {
+  const today = new Date();
+  const [{ data: t, error: e1 }, { data: ins, error: e2 }] = await Promise.all([
+    supabase.from("tasks").select("*"),
+    supabase.from("task_instances").select("*").eq("scheduled_date", fmtDate(today)),
+  ]);
+  if (e1 || e2) return null;
+  const { count, done } = summarizeDay(
+    itemsForDay((t as TaskRow[]) ?? [], (ins as InstanceRow[]) ?? [], today),
+  );
+  return { total: count, done };
+}
+
+function todayLine(c: DayCount): string {
+  const left = c.total - c.done;
+  if (c.total === 0) return "Hôm nay chưa có việc nào, thong thả nha";
+  if (left === 0) return `Xong hết ${c.total} việc hôm nay rồi, giỏi quá`;
+  if (c.done === 0) return `Hôm nay có ${c.total} việc, cố lên nha`;
+  return `Xong ${c.done}/${c.total} việc rồi, còn ${left} việc nữa thôi`;
+}
+
 function Home() {
   const { user, profile } = useAuth();
   const name = profile?.display_name || user?.email?.split("@")[0] || "bạn";
   const initial = name.charAt(0).toUpperCase();
   const hello = useMemo(() => greeting(new Date().getHours()), []);
 
-  // Câu quote: chọn ngẫu nhiên mỗi lần tải trang (F5 sẽ đổi câu)
-  const [qi] = useState(() => Math.floor(Math.random() * QUOTES.length));
+  // Câu quote: chọn ngẫu nhiên mỗi lần tải trang, bấm nút để đổi câu khác
+  const [qi, setQi] = useState(() => Math.floor(Math.random() * QUOTES.length));
   const quote = QUOTES[qi];
+  const nextQuote = () =>
+    setQi((cur) => (cur + 1 + Math.floor(Math.random() * (QUOTES.length - 1))) % QUOTES.length);
+
+  // Số việc hôm nay cho dòng động viên dưới lời chào
+  const [count, setCount] = useState<DayCount | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    loadTodayCount().then((c) => {
+      if (alive) setCount(c);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [user]);
 
   return (
     <div className="min-h-screen flex flex-col items-center px-6 py-14">
@@ -162,17 +222,36 @@ function Home() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
               {name} ơi! <span className="text-2xl">🌾</span>
             </h1>
+            {count && (
+              <Link
+                to="/lich"
+                className="mt-1 inline-block text-sm sm:text-base font-medium text-primary hover:underline animate-in fade-in duration-500"
+              >
+                {todayLine(count)}
+              </Link>
+            )}
           </div>
         </div>
 
         {/* Câu quote động lực */}
-        <div className="rounded-2xl border bg-muted/40 px-6 py-6 text-center mb-10">
+        <div className="relative rounded-2xl border bg-muted/40 px-6 sm:px-10 pt-9 pb-6 sm:py-6 text-center mb-10">
           <blockquote key={qi} className="animate-in fade-in duration-700">
             <p className="text-base sm:text-lg font-medium italic text-foreground/90">
               “{quote.text}”
             </p>
-            <footer className="mt-2 text-sm text-muted-foreground">— {quote.author} —</footer>
+            {quote.author && (
+              <footer className="mt-2 text-sm text-muted-foreground">— {quote.author} —</footer>
+            )}
           </blockquote>
+          <button
+            type="button"
+            onClick={nextQuote}
+            aria-label="Đổi câu khác"
+            title="Đổi câu khác"
+            className="absolute right-2 top-2 size-8 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          >
+            <RefreshCw className="size-4" />
+          </button>
         </div>
 
         {/* Lưới thẻ điều hướng */}

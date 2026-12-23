@@ -34,13 +34,15 @@ import {
   X,
 } from "lucide-react";
 import { NotesPanel } from "@/components/NotesPanel";
+import { track } from "@/lib/analytics";
 import { OverdueSheet } from "@/components/OverdueSheet";
 import {
   fmtDate,
   getWeekDays,
   getWeekStart,
   occurrenceDeadline,
-  taskOccursOn,
+  itemsForDay,
+  type DayItem,
   WEEK_STARTS_ON,
   type InstanceRow,
   type TaskRow,
@@ -51,6 +53,7 @@ import { TaskDialog } from "@/components/TaskDialog";
 import { TaskDetailDialog } from "@/components/TaskDetailDialog";
 import { ProjectLabelManager } from "@/components/ProjectLabelManager";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -214,7 +217,7 @@ function WeekView() {
       .from("tasks")
       .update({ project_id: projectId })
       .eq("id", taskId);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     toast.success("Đã gán dự án");
     reload();
   }
@@ -227,7 +230,7 @@ function WeekView() {
     const { error } = await supabase
       .from("task_labels")
       .insert({ task_id: taskId, label_id: labelId, user_id: user.id });
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     toast.success("Đã gán nhãn");
     reload();
   }
@@ -366,34 +369,9 @@ function WeekView() {
   }
 
   const itemsByDay = useMemo(() => {
-    const map: Record<string, Array<{ task: TaskRow; instance?: InstanceRow }>> = {};
-    days.forEach((d) => (map[fmtDate(d)] = []));
-    tasks.forEach((task) => {
-      if (!passesFilter(task)) return;
-      if (task.recurrence === "none") return;
-      days.forEach((d) => {
-        if (taskOccursOn(task, d)) {
-          const dStr = fmtDate(d);
-          const inst = instances.find((i) => i.task_id === task.id && i.scheduled_date === dStr);
-          map[dStr].push({ task, instance: inst });
-        }
-      });
-    });
-    instances.forEach((inst) => {
-      const task = tasks.find((t) => t.id === inst.task_id);
-      if (!task || task.recurrence !== "none") return;
-      if (!passesFilter(task)) return;
-      if (map[inst.scheduled_date]) {
-        map[inst.scheduled_date].push({ task, instance: inst });
-      }
-    });
-    Object.values(map).forEach((arr) =>
-      arr.sort((a, b) => {
-        const ta = a.instance?.scheduled_time || a.task.start_time || "99:99";
-        const tb = b.instance?.scheduled_time || b.task.start_time || "99:99";
-        return ta.localeCompare(tb);
-      }),
-    );
+    const visible = tasks.filter(passesFilter);
+    const map: Record<string, DayItem[]> = {};
+    days.forEach((d) => (map[fmtDate(d)] = itemsForDay(visible, instances, d)));
     return map;
   }, [tasks, instances, days, projectFilter, labelFilter, taskLabels]);
 
@@ -423,6 +401,10 @@ function WeekView() {
         completed_at: new Date().toISOString(),
       });
     }
+    track(becomingDone ? "task_done" : "task_undone", {
+      recurrence: task.recurrence,
+      priority: task.priority,
+    });
     reload();
   }
 
@@ -442,7 +424,7 @@ function WeekView() {
         .from("task_instances")
         .update({ scheduled_date: toStr })
         .eq("id", payload.instanceId);
-      if (error) return toast.error(error.message);
+      if (error) return toast.error(friendlyError(error));
     } else {
       const task = tasks.find((t) => t.id === payload.taskId);
       if (!task) return;
@@ -453,7 +435,7 @@ function WeekView() {
         scheduled_time: task.start_time,
         estimate_minutes: task.estimate_minutes,
       });
-      if (error) return toast.error(error.message);
+      if (error) return toast.error(friendlyError(error));
     }
     toast.success("Đã chuyển sang " + format(toDate, "dd/MM"));
     reload();
