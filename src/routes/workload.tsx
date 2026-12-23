@@ -8,7 +8,8 @@ import {
   fmtDate,
   getWeekDays,
   getWeekStart,
-  taskOccursOn,
+  itemsForDay,
+  summarizeDay,
   WEEK_STARTS_ON,
   type InstanceRow,
   type TaskRow,
@@ -74,26 +75,7 @@ function Workload() {
 
   const data = useMemo(() => {
     return days.map((d) => {
-      const dStr = fmtDate(d);
-      let minutes = 0;
-      let count = 0;
-      let done = 0;
-      tasks.forEach((task) => {
-        if (task.recurrence === "none") return;
-        if (taskOccursOn(task, d)) {
-          const inst = instances.find((i) => i.task_id === task.id && i.scheduled_date === dStr);
-          minutes += inst?.estimate_minutes ?? task.estimate_minutes;
-          count += 1;
-          if (inst?.is_done) done += 1;
-        }
-      });
-      instances.forEach((inst) => {
-        const task = tasks.find((t) => t.id === inst.task_id);
-        if (!task || task.recurrence !== "none" || inst.scheduled_date !== dStr) return;
-        minutes += inst.estimate_minutes;
-        count += 1;
-        if (inst.is_done) done += 1;
-      });
+      const { count, done, minutes } = summarizeDay(itemsForDay(tasks, instances, d));
       return {
         day: format(d, "EEE", { locale: vi }),
         hours: +(minutes / 60).toFixed(2),

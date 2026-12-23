@@ -40,7 +40,8 @@ import {
   getWeekDays,
   getWeekStart,
   occurrenceDeadline,
-  taskOccursOn,
+  itemsForDay,
+  type DayItem,
   WEEK_STARTS_ON,
   type InstanceRow,
   type TaskRow,
@@ -366,34 +367,9 @@ function WeekView() {
   }
 
   const itemsByDay = useMemo(() => {
-    const map: Record<string, Array<{ task: TaskRow; instance?: InstanceRow }>> = {};
-    days.forEach((d) => (map[fmtDate(d)] = []));
-    tasks.forEach((task) => {
-      if (!passesFilter(task)) return;
-      if (task.recurrence === "none") return;
-      days.forEach((d) => {
-        if (taskOccursOn(task, d)) {
-          const dStr = fmtDate(d);
-          const inst = instances.find((i) => i.task_id === task.id && i.scheduled_date === dStr);
-          map[dStr].push({ task, instance: inst });
-        }
-      });
-    });
-    instances.forEach((inst) => {
-      const task = tasks.find((t) => t.id === inst.task_id);
-      if (!task || task.recurrence !== "none") return;
-      if (!passesFilter(task)) return;
-      if (map[inst.scheduled_date]) {
-        map[inst.scheduled_date].push({ task, instance: inst });
-      }
-    });
-    Object.values(map).forEach((arr) =>
-      arr.sort((a, b) => {
-        const ta = a.instance?.scheduled_time || a.task.start_time || "99:99";
-        const tb = b.instance?.scheduled_time || b.task.start_time || "99:99";
-        return ta.localeCompare(tb);
-      }),
-    );
+    const visible = tasks.filter(passesFilter);
+    const map: Record<string, DayItem[]> = {};
+    days.forEach((d) => (map[fmtDate(d)] = itemsForDay(visible, instances, d)));
     return map;
   }, [tasks, instances, days, projectFilter, labelFilter, taskLabels]);
 
