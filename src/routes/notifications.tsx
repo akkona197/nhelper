@@ -98,7 +98,7 @@ function NotifPage() {
           </h1>
           <p className="text-sm text-muted-foreground">Lưu lại nhắc nhở để không quên.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {permission !== "granted" && (
             <Button variant="outline" onClick={requestPerm}>
               <BellOff className="size-4 mr-1.5" /> Bật notification
