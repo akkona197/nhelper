@@ -32,7 +32,9 @@ import {
   FolderKanban,
   AlarmClock,
   X,
+  CalendarDays,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { NotesPanel } from "@/components/NotesPanel";
 import { track } from "@/lib/analytics";
 import { OverdueSheet } from "@/components/OverdueSheet";
@@ -42,6 +44,10 @@ import {
   getWeekStart,
   occurrenceDeadline,
   itemsForDay,
+  parseHiddenWeekdays,
+  visibleDays,
+  WEEKDAY_ORDER,
+  DOW_SHORT,
   type DayItem,
   WEEK_STARTS_ON,
   type InstanceRow,
@@ -108,7 +114,32 @@ function WeekView() {
   }, []);
   const [anchor, setAnchor] = useState(() => new Date());
 
-  const days = useMemo(() => {
+  // Thứ bị ẩn trên lịch (feedback: người không làm Chủ nhật muốn bỏ cột Chủ nhật).
+  // Lưu theo máy. Chế độ Ngày luôn hiện ngày đang chọn.
+  const [hiddenWeekdays, setHiddenWeekdays] = useState<number[]>(() =>
+    typeof window === "undefined"
+      ? []
+      : parseHiddenWeekdays(localStorage.getItem("mt.hiddenWeekdays")),
+  );
+  function toggleWeekday(dow: number) {
+    setHiddenWeekdays((cur) => {
+      const next = cur.includes(dow) ? cur.filter((d) => d !== dow) : [...cur, dow];
+      if (next.length >= 7) {
+        toast.error("Cần giữ lại ít nhất một ngày trên lịch.");
+        return cur;
+      }
+      localStorage.setItem("mt.hiddenWeekdays", JSON.stringify(next));
+      track("weekdays_hidden", { hidden_count: next.length, sunday_hidden: next.includes(0) });
+      return next;
+    });
+  }
+  function showAllWeekdays() {
+    localStorage.removeItem("mt.hiddenWeekdays");
+    setHiddenWeekdays([]);
+  }
+
+  // allDays: mọi ngày trong khoảng đang xem (dùng để tải dữ liệu và đếm việc ở ngày ẩn).
+  const allDays = useMemo(() => {
     if (mode === "day") return [anchor];
     if (mode === "3days") return [addDays(anchor, -1), anchor, addDays(anchor, 1)];
     if (mode === "week") return getWeekDays(getWeekStart(anchor));
@@ -124,6 +155,17 @@ function WeekView() {
     }
     return out;
   }, [mode, anchor]);
+
+  // days: các ngày thật sự vẽ lên lịch.
+  const days = useMemo(() => {
+    if (mode === "day") return allDays;
+    const shown = visibleDays(allDays, hiddenWeekdays);
+    // Chế độ 3 ngày: không bao giờ ẩn chính ngày đang chọn.
+    if (mode === "3days" && !shown.some((d) => isSameDay(d, anchor))) {
+      return allDays.filter((d) => isSameDay(d, anchor) || !hiddenWeekdays.includes(d.getDay()));
+    }
+    return shown;
+  }, [allDays, hiddenWeekdays, mode, anchor]);
 
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [instances, setInstances] = useState<InstanceRow[]>([]);
@@ -289,8 +331,8 @@ function WeekView() {
   const reload = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const startStr = fmtDate(days[0]);
-    const endStr = fmtDate(days[days.length - 1]);
+    const startStr = fmtDate(allDays[0]);
+    const endStr = fmtDate(allDays[allDays.length - 1]);
     const [{ data: t }, { data: ins }, { data: p }, { data: l }, { data: tl }] = await Promise.all([
       supabase.from("tasks").select("*").order("created_at", { ascending: false }),
       supabase
@@ -312,7 +354,7 @@ function WeekView() {
     });
     setTaskLabels(map);
     setLoading(false);
-  }, [user, days]);
+  }, [user, allDays]);
 
   useEffect(() => {
     reload();
@@ -371,9 +413,23 @@ function WeekView() {
   const itemsByDay = useMemo(() => {
     const visible = tasks.filter(passesFilter);
     const map: Record<string, DayItem[]> = {};
-    days.forEach((d) => (map[fmtDate(d)] = itemsForDay(visible, instances, d)));
+    allDays.forEach((d) => (map[fmtDate(d)] = itemsForDay(visible, instances, d)));
     return map;
-  }, [tasks, instances, days, projectFilter, labelFilter, taskLabels]);
+  }, [tasks, instances, allDays, projectFilter, labelFilter, taskLabels]);
+
+  // Việc chưa xong nằm ở ngày đang ẩn: phải báo, nếu không người dùng bỏ sót việc.
+  const hiddenOpenCount = useMemo(() => {
+    const shown = new Set(days.map((d) => fmtDate(d)));
+    return allDays
+      .filter((d) => !shown.has(fmtDate(d)))
+      .reduce(
+        (n, d) => n + (itemsByDay[fmtDate(d)] ?? []).filter((it) => !it.instance?.is_done).length,
+        0,
+      );
+  }, [allDays, days, itemsByDay]);
+  const hiddenNames = WEEKDAY_ORDER.filter((d) => hiddenWeekdays.includes(d))
+    .map((d) => DOW_SHORT[d])
+    .join(", ");
 
   async function toggleDone(task: TaskRow, date: Date, current?: InstanceRow) {
     if (!user) return;
@@ -556,6 +612,45 @@ function WeekView() {
               </span>
             )}
           </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" title="Chọn các thứ hiện trên lịch">
+                <CalendarDays className="size-4 mr-1.5" /> Ngày hiển thị
+                {hiddenWeekdays.length > 0 && (
+                  <span className="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-primary/15 text-primary">
+                    {7 - hiddenWeekdays.length}/7
+                  </span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72">
+              <div className="text-sm font-medium">Thứ hiện trên lịch</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Bấm để ẩn hoặc hiện một thứ. Việc ở ngày ẩn vẫn còn nguyên.
+              </p>
+              <div className="mt-3 flex gap-1">
+                {WEEKDAY_ORDER.map((dow) => {
+                  const shown = !hiddenWeekdays.includes(dow);
+                  return (
+                    <button
+                      key={dow}
+                      type="button"
+                      aria-pressed={shown}
+                      aria-label={`${shown ? "Ẩn" : "Hiện"} ${DOW_SHORT[dow]}`}
+                      onClick={() => toggleWeekday(dow)}
+                      className={`flex-1 rounded-md border py-1.5 text-xs font-medium transition-colors ${
+                        shown
+                          ? "bg-primary/15 border-primary/40 text-primary"
+                          : "border-border text-muted-foreground line-through"
+                      }`}
+                    >
+                      {DOW_SHORT[dow]}
+                    </button>
+                  );
+                })}
+              </div>
+            </PopoverContent>
+          </Popover>
           <Button variant="outline" onClick={() => setManagerOpen(true)}>
             <FolderKanban className="size-4 mr-1.5" /> Dự án & Nhãn
           </Button>
@@ -633,11 +728,23 @@ function WeekView() {
         </div>
       )}
 
+      {mode !== "day" && hiddenWeekdays.length > 0 && hiddenOpenCount > 0 && (
+        <div className="mb-3 flex items-center gap-2 flex-wrap rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
+          <span>
+            Đang ẩn {hiddenNames}. Có {hiddenOpenCount} việc chưa xong nằm ở ngày đang ẩn.
+          </span>
+          <button type="button" onClick={showAllWeekdays} className="font-medium underline">
+            Hiện tất cả các ngày
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="text-muted-foreground">Đang tải...</div>
       ) : mode === "month" ? (
         <MonthGrid
           days={days}
+          hiddenWeekdays={hiddenWeekdays}
           anchor={anchor}
           today={today}
           itemsByDay={itemsByDay}
@@ -904,6 +1011,7 @@ function WeekView() {
 
 function MonthGrid({
   days,
+  hiddenWeekdays,
   anchor,
   today,
   itemsByDay,
@@ -913,6 +1021,7 @@ function MonthGrid({
   dragOverDay,
 }: {
   days: Date[];
+  hiddenWeekdays: number[];
   anchor: Date;
   today: Date;
   itemsByDay: Record<string, Array<{ task: TaskRow; instance?: InstanceRow }>>;
@@ -925,10 +1034,14 @@ function MonthGrid({
   };
   dragOverDay: string | null;
 }) {
-  const dowHeaders = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+  const dowHeaders = WEEKDAY_ORDER.filter((d) => !hiddenWeekdays.includes(d)).map(
+    (d) => DOW_SHORT[d],
+  );
+  // Số cột theo số thứ đang hiện (Tailwind cần tên class đầy đủ, nên dùng style).
+  const gridCols = { gridTemplateColumns: `repeat(${dowHeaders.length}, minmax(0, 1fr))` };
   return (
     <div className="surface rounded-xl border overflow-hidden">
-      <div className="grid grid-cols-7 border-b border-border bg-secondary/50">
+      <div className="grid border-b border-border bg-secondary/50" style={gridCols}>
         {dowHeaders.map((d) => (
           <div
             key={d}
@@ -938,7 +1051,7 @@ function MonthGrid({
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 auto-rows-fr">
+      <div className="grid auto-rows-fr" style={gridCols}>
         {days.map((d) => {
           const dStr = fmtDate(d);
           const isToday = isSameDay(d, today);

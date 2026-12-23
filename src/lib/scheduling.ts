@@ -150,6 +150,33 @@ export function summarizeDay(items: DayItem[]): { count: number; done: number; m
   return { count: items.length, done, minutes };
 }
 
+/** Thứ tự hiển thị các thứ trong tuần (tuần bắt đầu từ thứ Hai). Giá trị là getDay(): 0 = CN. */
+export const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
+
+/**
+ * Đọc danh sách thứ bị ẩn trên lịch từ giá trị đã lưu (chuỗi JSON).
+ * Dữ liệu hỏng trả về rỗng. Không bao giờ cho ẩn cả 7 ngày: nếu vậy coi như không ẩn gì.
+ */
+export function parseHiddenWeekdays(raw: string | null | undefined): number[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const clean = [...new Set(parsed)]
+      .filter((n): n is number => Number.isInteger(n) && n >= 0 && n <= 6)
+      .sort((a, b) => a - b);
+    return clean.length >= 7 ? [] : clean;
+  } catch {
+    return [];
+  }
+}
+
+/** Bỏ các ngày rơi vào thứ bị ẩn. */
+export function visibleDays(days: Date[], hiddenWeekdays: number[]): Date[] {
+  if (hiddenWeekdays.length === 0) return days;
+  return days.filter((d) => !hiddenWeekdays.includes(d.getDay()));
+}
+
 export const PRIORITY_LABEL: Record<Priority, string> = {
   high: "Cao",
   medium: "Trung bình",

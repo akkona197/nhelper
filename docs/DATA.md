@@ -34,6 +34,7 @@ Mục đích: biết người dùng thật sự dùng tính năng nào, lúc nà
 | `inbox_parsed`     | AI Inbox trả kết quả             | `chars` (độ dài đoạn dán), `task_count`                                                                                            |
 | `inbox_task_added` | Thêm một đề xuất của AI vào lịch | `priority`, `has_deadline`                                                                                                         |
 | `feedback_sent`    | Gửi góp ý                        | `kind`                                                                                                                             |
+| `weekdays_hidden`  | Đổi các thứ hiện trên lịch       | `hidden_count`, `sunday_hidden`                                                                                                    |
 
 Thêm sự kiện mới: thêm tên vào kiểu `UsageEvent` trong `src/lib/analytics.ts`, gọi `track(...)`, rồi thêm một dòng vào bảng này. Tên sự kiện dạng `chu_thuong_gach_duoi`.
 

@@ -17,7 +17,8 @@ export type UsageEvent =
   | "task_undone"
   | "inbox_parsed"
   | "inbox_task_added"
-  | "feedback_sent";
+  | "feedback_sent"
+  | "weekdays_hidden";
 
 export type UsageProps = Record<string, string | number | boolean | null | undefined>;
 
