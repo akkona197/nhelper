@@ -42,8 +42,13 @@ const readCollapsed = (m: ViewMode): boolean => {
   const scoped = localStorage.getItem(COLLAPSE_KEY(m));
   if (scoped !== null) return scoped === "1";
   // Fallback to legacy global key on first run
-  return localStorage.getItem("mt.sidebar.collapsed") === "1";
+  const legacy = localStorage.getItem("mt.sidebar.collapsed");
+  if (legacy !== null) return legacy === "1";
+  // Chưa từng chọn: màn hình hẹp (điện thoại) mặc định thu gọn, nếu không thanh bên
+  // 240px chiếm gần hết chiều ngang và nội dung bị ép lại.
+  return isNarrow();
 };
+const isNarrow = () => typeof window !== "undefined" && window.innerWidth < 768;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, profile, signOut } = useAuth();
@@ -91,8 +96,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex w-full">
+      {/* Điện thoại: thanh bên mở rộng nổi đè lên nội dung thay vì ép nội dung lại.
+          Lớp nền tối để chạm ra ngoài là đóng, và một cột đệm giữ chỗ cho dải icon. */}
+      {!collapsed && (
+        <>
+          <div
+            className="fixed inset-0 z-30 bg-black/50 md:hidden"
+            onClick={() => setCollapsed(true)}
+            aria-hidden="true"
+          />
+          <div className="w-16 shrink-0 md:hidden" aria-hidden="true" />
+        </>
+      )}
       <aside
-        className={`${collapsed ? "w-16" : "w-60"} border-r bg-sidebar flex flex-col transition-[width] duration-200 sticky top-0 h-screen`}
+        className={`${collapsed ? "w-16 sticky" : "w-60 max-md:fixed max-md:left-0 max-md:z-40 max-md:shadow-2xl md:sticky"} border-r bg-sidebar flex flex-col transition-[width] duration-200 top-0 h-screen`}
       >
         <div
           className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} gap-2 px-3 py-4`}
@@ -153,6 +170,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={n.to}
                 to={n.to}
                 data-tour={`nav-${n.to}`}
+                onClick={() => {
+                  // Điện thoại: chọn trang xong thì đóng thanh bên để thấy nội dung.
+                  if (!collapsed && isNarrow()) setCollapsed(true);
+                }}
                 title={collapsed ? n.label : undefined}
                 className={`flex items-center ${collapsed ? "justify-center" : "justify-between"} gap-2 rounded-md ${collapsed ? "px-2" : "px-3"} py-2 text-sm transition-colors ${
                   active
