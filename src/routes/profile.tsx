@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import { Switch } from "@/components/ui/switch";
 import { useUsageConsent } from "@/hooks/useUsageConsent";
 import { flush as flushUsage } from "@/lib/analytics";
@@ -65,7 +66,7 @@ function ProfilePage() {
       .update({ display_name: name, avatar_url: avatar || null })
       .eq("user_id", user.id);
     setBusy(false);
-    if (error) toast.error(error.message);
+    if (error) toast.error(friendlyError(error));
     else {
       toast.success("Đã lưu");
       refreshProfile();

@@ -12,6 +12,7 @@ import { Check, CalendarClock, Trash2, PartyPopper, Maximize2, Minimize2 } from 
 import { format, differenceInCalendarDays } from "date-fns";
 import { vi } from "date-fns/locale";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import { fmtDate } from "@/lib/scheduling";
 
 const db = supabase as unknown as { from: (t: string) => any };
@@ -67,7 +68,7 @@ export function OverdueSheet({
       .order("scheduled_date", { ascending: true });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(friendlyError(error));
       return;
     }
     const mapped: Row[] = (data ?? []).map((r: any) => ({
@@ -94,7 +95,7 @@ export function OverdueSheet({
       .from("task_instances")
       .update({ is_done: true, completed_at: new Date().toISOString() })
       .eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("mt:taskdone"));
     afterChange(id);
   }
@@ -104,13 +105,13 @@ export function OverdueSheet({
       .from("task_instances")
       .update({ scheduled_date: fmtDate(new Date()) })
       .eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     afterChange(id);
   }
 
   async function remove(id: string) {
     const { error } = await db.from("task_instances").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     afterChange(id);
   }
 

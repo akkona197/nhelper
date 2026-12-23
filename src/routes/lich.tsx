@@ -53,6 +53,7 @@ import { TaskDialog } from "@/components/TaskDialog";
 import { TaskDetailDialog } from "@/components/TaskDetailDialog";
 import { ProjectLabelManager } from "@/components/ProjectLabelManager";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -216,7 +217,7 @@ function WeekView() {
       .from("tasks")
       .update({ project_id: projectId })
       .eq("id", taskId);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     toast.success("Đã gán dự án");
     reload();
   }
@@ -229,7 +230,7 @@ function WeekView() {
     const { error } = await supabase
       .from("task_labels")
       .insert({ task_id: taskId, label_id: labelId, user_id: user.id });
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     toast.success("Đã gán nhãn");
     reload();
   }
@@ -423,7 +424,7 @@ function WeekView() {
         .from("task_instances")
         .update({ scheduled_date: toStr })
         .eq("id", payload.instanceId);
-      if (error) return toast.error(error.message);
+      if (error) return toast.error(friendlyError(error));
     } else {
       const task = tasks.find((t) => t.id === payload.taskId);
       if (!task) return;
@@ -434,7 +435,7 @@ function WeekView() {
         scheduled_time: task.start_time,
         estimate_minutes: task.estimate_minutes,
       });
-      if (error) return toast.error(error.message);
+      if (error) return toast.error(friendlyError(error));
     }
     toast.success("Đã chuyển sang " + format(toDate, "dd/MM"));
     reload();

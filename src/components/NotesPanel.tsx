@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { fmtDate, type InstanceRow, type TaskRow } from "@/lib/scheduling";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import { format, isToday, isYesterday } from "date-fns";
 import { vi } from "date-fns/locale";
 import { RichEditor } from "@/components/RichEditor";
@@ -105,7 +106,7 @@ export function NotesPanel({ open, onOpenChange, task, date, instance, onSaved }
       .order("created_at", { ascending: true });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(friendlyError(error));
       return;
     }
     setNotes((data ?? []) as NoteRow[]);
@@ -142,7 +143,7 @@ export function NotesPanel({ open, onOpenChange, task, date, instance, onSaved }
     });
     setSending(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(friendlyError(error));
       return;
     }
     setDraft("");
@@ -153,7 +154,7 @@ export function NotesPanel({ open, onOpenChange, task, date, instance, onSaved }
 
   async function remove(id: string) {
     const { error } = await db.from("task_notes").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     setNotes((n) => n.filter((x) => x.id !== id));
   }
 

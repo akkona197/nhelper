@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import { Trash2, Plus, Folder, Tag } from "lucide-react";
 import type { LabelRow, ProjectRow } from "@/lib/scheduling";
 
@@ -53,7 +54,7 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
     const { error } = await supabase
       .from("projects")
       .insert({ user_id: user.id, name: pName.trim(), color: pColor });
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     setPName("");
     reload();
     onChanged?.();
@@ -64,7 +65,7 @@ export function ProjectLabelManager({ open, onOpenChange, onChanged }: Props) {
     const { error } = await supabase
       .from("labels")
       .insert({ user_id: user.id, name: lName.trim(), color: lColor });
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     setLName("");
     reload();
     onChanged?.();

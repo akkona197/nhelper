@@ -16,6 +16,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import { track } from "@/lib/analytics";
 import { Sparkles, Plus, Loader2, Inbox as InboxIcon } from "lucide-react";
 import { fmtDate, type Priority } from "@/lib/scheduling";
@@ -115,7 +116,7 @@ function InboxPage() {
       .select("id")
       .single();
     if (error) {
-      toast.error(error.message);
+      toast.error(friendlyError(error));
       return;
     }
     await supabase.from("task_instances").insert({

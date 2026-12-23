@@ -19,6 +19,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 
 type Props = {
   value: string;
@@ -36,7 +37,7 @@ async function uploadImage(userId: string, file: File): Promise<string | null> {
     upsert: false,
   });
   if (error) {
-    toast.error("Không tải được ảnh: " + error.message);
+    toast.error(friendlyError(error, "Không tải được ảnh. Bạn thử lại nhé."));
     return null;
   }
   const { data, error: signErr } = await supabase.storage

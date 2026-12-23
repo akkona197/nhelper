@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { track } from "@/lib/analytics";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import {
   DOW_SHORT,
   type Recurrence,
@@ -192,14 +193,14 @@ export function TaskDialog({
     if (task) {
       const { error } = await supabase.from("tasks").update(payload).eq("id", task.id);
       if (error) {
-        toast.error(error.message);
+        toast.error(friendlyError(error));
         setBusy(false);
         return;
       }
     } else {
       const { data, error } = await supabase.from("tasks").insert(payload).select("id").single();
       if (error) {
-        toast.error(error.message);
+        toast.error(friendlyError(error));
         setBusy(false);
         return;
       }

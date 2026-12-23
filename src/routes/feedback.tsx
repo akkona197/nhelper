@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { friendlyError } from "@/lib/errors";
 import { track } from "@/lib/analytics";
 import { MessageSquare, Bug, Lightbulb, MessageCircle, Send, CheckCircle2 } from "lucide-react";
 
@@ -59,12 +60,8 @@ function FeedbackPage() {
     });
     setSending(false);
     if (error) {
-      // Lỗi do giới hạn số lần gửi (trigger feedback_guard) có sẵn lời giải thích tiếng Việt.
-      toast.error(
-        /24 giờ/.test(error.message)
-          ? error.message
-          : "Chưa gửi được góp ý. Bạn kiểm tra mạng rồi thử lại nhé.",
-      );
+      // Lời của trigger feedback_guard (tiếng Việt) được giữ nguyên, lỗi khác đổi sang câu dễ hiểu.
+      toast.error(friendlyError(error, "Chưa gửi được góp ý. Bạn kiểm tra mạng rồi thử lại nhé."));
       return;
     }
     track("feedback_sent", { kind });

@@ -30,7 +30,7 @@ TanStack Start + React 19 + TypeScript + Tailwind 4 + shadcn/ui. Dữ liệu: Su
 4. **HTML do người dùng nhập** phải qua `safeHtml` (`src/lib/sanitize.ts`) trước khi đưa vào `dangerouslySetInnerHTML`.
 5. **Khoá bí mật không vào repo và không vào code trình duyệt.** Trình duyệt chỉ dùng publishable key. `ANTHROPIC_API_KEY` chỉ nằm trong secret của Edge Function.
 6. **Không commit thẳng vào `main`.** Mỗi thay đổi một nhánh, một pull request, CI xanh rồi merge.
-7. **Lời báo lỗi cho người dùng viết bằng tiếng Việt, nói rõ chuyện gì và làm gì tiếp.** Không hiện nguyên `error.message` của thư viện.
+7. **Lời báo lỗi cho người dùng viết bằng tiếng Việt, nói rõ chuyện gì và làm gì tiếp.** Mọi toast lỗi đi qua `friendlyError` (`src/lib/errors.ts`), không hiện nguyên `error.message` của thư viện.
 
 8. **Dữ liệu sử dụng chỉ ghi qua `track()`** (`src/lib/analytics.ts`), không tự insert vào `usage_events`. Không đưa nội dung của người dùng vào `props`. Sự kiện mới phải được thêm vào `docs/DATA.md`.
 
