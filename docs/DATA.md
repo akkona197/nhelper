@@ -76,6 +76,6 @@ Bảng tổng hợp sẵn theo ngày: `select * from usage_daily order by day de
 ## Giới hạn cần biết khi đọc số
 
 - Chỉ có dữ liệu của người đã đồng ý, nên số liệu không đại diện cho toàn bộ người dùng (selection bias).
-- Sự kiện gửi theo lô 5 giây một lần. Đóng tab ngay sau thao tác có thể làm mất vài sự kiện cuối.
+- Sự kiện gửi theo lô 5 giây một lần. Phần chưa gửi được giữ trong tab và gửi tiếp sau khi tải lại trang, mỗi sự kiện có `id` riêng nên gửi lại không tạo dòng trùng. Đóng hẳn tab trong vòng 5 giây sau thao tác thì các sự kiện cuối bị mất.
 - `client_ts` theo đồng hồ máy người dùng, có thể lệch. Dùng `created_at` khi cần thứ tự chắc chắn.
 - Dữ liệu có từ ngày áp migration, không có lịch sử trước đó. Lịch sử việc đã làm vẫn nằm trong `tasks` và `task_instances`.

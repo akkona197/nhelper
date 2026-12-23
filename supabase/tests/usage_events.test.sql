@@ -33,6 +33,21 @@ INSERT INTO public.usage_events (user_id, session_id, event, screen, props, clie
 VALUES ('00000000-0000-0000-0000-0000000000c1', gen_random_uuid(), 'task_created', '/lich',
         '{"recurrence":"daily"}', now());
 
+-- 3b. Gửi lại cùng id (trình duyệt gửi lại sau khi tải trang): bỏ qua, không lỗi, không trùng
+INSERT INTO public.usage_events (id, user_id, session_id, event, client_ts)
+VALUES ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', gen_random_uuid(), 'task_done', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.usage_events (id, user_id, session_id, event, client_ts)
+VALUES ('20000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', gen_random_uuid(), 'task_done', now())
+ON CONFLICT (id) DO NOTHING;
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.usage_events WHERE event = 'task_done') <> 1 THEN
+    RAISE EXCEPTION 'FAIL: gửi lại cùng id tạo dòng trùng';
+  END IF;
+  DELETE FROM public.usage_events WHERE event = 'task_done';
+END $$;
+
 -- 4. Không ghi đứng tên người khác
 DO $$
 BEGIN
