@@ -58,7 +58,12 @@ function FeedbackPage() {
     });
     setSending(false);
     if (error) {
-      toast.error(error.message);
+      // Lỗi do giới hạn số lần gửi (trigger feedback_guard) có sẵn lời giải thích tiếng Việt.
+      toast.error(
+        /24 giờ/.test(error.message)
+          ? error.message
+          : "Chưa gửi được góp ý. Bạn kiểm tra mạng rồi thử lại nhé.",
+      );
       return;
     }
     setMessage("");
@@ -121,6 +126,7 @@ function FeedbackPage() {
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
+            maxLength={100}
             placeholder="Tên hiển thị"
           />
         </div>
@@ -130,6 +136,7 @@ function FeedbackPage() {
           <Textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
+            maxLength={5000}
             placeholder={
               kind === "bug"
                 ? "Mô tả lỗi: bạn làm gì, kết quả ra sao, ở màn hình nào..."

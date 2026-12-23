@@ -37,6 +37,9 @@ export const Route = createFileRoute("/inbox")({
   ),
 });
 
+// Khớp với giới hạn trong supabase/functions/parse-tasks
+const MAX_MESSAGE_CHARS = 8000;
+
 function InboxPage() {
   const { user } = useAuth();
   const [text, setText] = useState("");
@@ -61,7 +64,19 @@ function InboxPage() {
         body: { message: text, now: new Date().toISOString() },
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      if (error) throw error;
+      if (error) {
+        // Function trả lỗi kèm lời giải thích trong body; lấy ra để hiện cho người dùng
+        // thay vì câu chung chung "non-2xx status code".
+        const ctx = (error as { context?: unknown }).context;
+        if (ctx instanceof Response) {
+          const body = await ctx
+            .clone()
+            .json()
+            .catch(() => null);
+          if (body && typeof body.error === "string") throw new Error(body.error);
+        }
+        throw new Error("Không gọi được AI Inbox, bạn thử lại sau ít phút.");
+      }
       if ((data as any)?.error) throw new Error((data as any).error);
       setResults(((data as any)?.tasks ?? []) as Suggestion[]);
       if (((data as any)?.tasks ?? []).length === 0)
@@ -132,8 +147,14 @@ function InboxPage() {
           rows={6}
           placeholder="Ví dụ: Em chuẩn bị giúp anh báo cáo Q4 nhé, gửi anh trước thứ 6 tuần này. Hôm nay nhớ gọi cho khách hàng A lúc 4h chiều."
           value={text}
+          maxLength={MAX_MESSAGE_CHARS}
           onChange={(e) => setText(e.target.value)}
         />
+        {text.length > MAX_MESSAGE_CHARS * 0.9 && (
+          <p className="text-xs text-muted-foreground text-right">
+            {text.length}/{MAX_MESSAGE_CHARS} ký tự
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <Button
             variant="ghost"
