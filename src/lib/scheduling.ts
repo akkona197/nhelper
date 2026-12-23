@@ -67,6 +67,30 @@ export function fmtDate(d: Date) {
   return format(d, "yyyy-MM-dd");
 }
 
+/**
+ * Giờ địa phương kèm độ lệch múi giờ, ví dụ "2026-12-24T02:10:00+07:00".
+ * Dùng khi cần cho bên khác (AI Inbox) biết "bây giờ" theo đồng hồ của người dùng:
+ * toISOString() đổi sang UTC nên lúc 02:10 sáng 24/12 ở Việt Nam sẽ thành 23/12.
+ */
+export function localIsoWithOffset(d: Date): string {
+  const pad = (n: number) => String(Math.trunc(Math.abs(n))).padStart(2, "0");
+  const offsetMin = -d.getTimezoneOffset();
+  const sign = offsetMin >= 0 ? "+" : "-";
+  return (
+    `${format(d, "yyyy-MM-dd'T'HH:mm:ss")}` + `${sign}${pad(offsetMin / 60)}:${pad(offsetMin % 60)}`
+  );
+}
+
+/**
+ * Đổi một mốc thời gian bất kỳ (ISO có múi giờ, UTC...) sang chuỗi giờ địa phương
+ * "yyyy-MM-ddTHH:mm" mà ô <input type="datetime-local"> hiểu. Sai định dạng thì trả null.
+ */
+export function toLocalInputValue(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : format(d, "yyyy-MM-dd'T'HH:mm");
+}
+
 export function dayLabel(d: Date) {
   return format(d, "EEE");
 }

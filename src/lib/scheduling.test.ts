@@ -4,9 +4,11 @@ import {
   getWeekDays,
   getWeekStart,
   itemsForDay,
+  localIsoWithOffset,
   occurrenceDeadline,
   summarizeDay,
   taskOccursOn,
+  toLocalInputValue,
   type InstanceRow,
   type TaskRow,
 } from "./scheduling";
@@ -171,5 +173,28 @@ describe("occurrenceDeadline", () => {
     expect(
       occurrenceDeadline({ deadline: null, deadline_offset_hours: null, start_time: null }, "x"),
     ).toBeNull();
+  });
+});
+
+describe("localIsoWithOffset", () => {
+  it("giữ ngày giờ địa phương và ghi độ lệch múi giờ", () => {
+    const d = new Date(2026, 11, 24, 2, 10, 5);
+    const out = localIsoWithOffset(d);
+    expect(out.slice(0, 19)).toBe("2026-12-24T02:10:05");
+    expect(out).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+    // đọc lại phải ra đúng thời điểm ban đầu
+    expect(new Date(out).getTime()).toBe(d.getTime());
+  });
+});
+
+describe("toLocalInputValue", () => {
+  it("đổi mốc có múi giờ sang giờ địa phương cho ô nhập", () => {
+    const d = new Date(2026, 11, 25, 1, 30, 0);
+    expect(toLocalInputValue(d.toISOString())).toBe("2026-12-25T01:30");
+  });
+  it("sai định dạng hoặc rỗng thì trả null", () => {
+    expect(toLocalInputValue("khong phai ngay")).toBeNull();
+    expect(toLocalInputValue(null)).toBeNull();
+    expect(toLocalInputValue("")).toBeNull();
   });
 });

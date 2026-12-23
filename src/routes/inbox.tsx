@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import { friendlyError } from "@/lib/errors";
 import { track } from "@/lib/analytics";
 import { Sparkles, Plus, Loader2, Inbox as InboxIcon } from "lucide-react";
-import { fmtDate, type Priority } from "@/lib/scheduling";
+import { fmtDate, localIsoWithOffset, toLocalInputValue, type Priority } from "@/lib/scheduling";
 
 type Suggestion = {
   title: string;
@@ -63,7 +63,8 @@ function InboxPage() {
         return;
       }
       const { data, error } = await supabase.functions.invoke("parse-tasks", {
-        body: { message: text, now: new Date().toISOString() },
+        // Gửi giờ địa phương kèm múi giờ để AI hiểu "ngày mai", "thứ 6" theo ngày của người dùng.
+        body: { message: text, now: localIsoWithOffset(new Date()) },
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
       if (error) {
@@ -80,7 +81,14 @@ function InboxPage() {
         throw new Error("Không gọi được AI Inbox, bạn thử lại sau ít phút.");
       }
       if ((data as any)?.error) throw new Error((data as any).error);
-      setResults(((data as any)?.tasks ?? []) as Suggestion[]);
+      // Chuẩn hoá deadline AI trả về sang giờ địa phương ngay khi nhận: ô nhập ngày giờ hiển thị
+      // đúng giờ của người dùng, và deadline sai định dạng trở thành "không có" thay vì làm lỗi.
+      setResults(
+        (((data as any)?.tasks ?? []) as Suggestion[]).map((t) => ({
+          ...t,
+          deadline: toLocalInputValue(t.deadline),
+        })),
+      );
       track("inbox_parsed", {
         chars: text.length,
         task_count: ((data as any)?.tasks ?? []).length,
@@ -100,7 +108,13 @@ function InboxPage() {
 
   async function addOne(s: Suggestion, idx: number) {
     if (!user) return;
-    const date = s.deadline ? s.deadline.slice(0, 10) : fmtDate(new Date());
+    // Xếp việc vào NGÀY ĐỊA PHƯƠNG của deadline. Cắt 10 ký tự đầu của chuỗi ISO sẽ ra ngày
+    // theo múi giờ AI trả về (thường là UTC), lệch một ngày với deadline sau 17:00 UTC.
+    const deadlineDate = s.deadline ? new Date(s.deadline) : null;
+    const date =
+      deadlineDate && !Number.isNaN(deadlineDate.getTime())
+        ? fmtDate(deadlineDate)
+        : fmtDate(new Date());
     const { data: task, error } = await supabase
       .from("tasks")
       .insert({
@@ -111,7 +125,8 @@ function InboxPage() {
         estimate_minutes: s.estimate_minutes || 30,
         recurrence: "none",
         recurrence_days: [],
-        deadline: s.deadline ? new Date(s.deadline).toISOString() : null,
+        deadline:
+          deadlineDate && !Number.isNaN(deadlineDate.getTime()) ? deadlineDate.toISOString() : null,
       })
       .select("id")
       .single();

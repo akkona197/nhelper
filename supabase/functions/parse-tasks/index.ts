@@ -47,13 +47,19 @@ serve(async (req) => {
       });
     }
 
-    // "now" do client gui len va duoc chen vao system prompt, nen chi nhan gia tri
-    // la mot moc thoi gian hop le; moi thu khac bi thay bang gio cua server.
-    const clientNow = typeof now === "string" ? new Date(now) : null;
-    const referenceTime =
-      clientNow && !Number.isNaN(clientNow.getTime())
-        ? clientNow.toISOString()
-        : new Date().toISOString();
+    // "now" do client gui len va duoc chen vao system prompt, nen chi nhan dung dinh dang
+    // ISO 8601 (gio dia phuong kem do lech mui gio, hoac UTC). Moi thu khac dung gio server.
+    // Giu nguyen chuoi cua client de khong mat mui gio: "ngay mai", "thu 6" phai tinh theo
+    // ngay cua nguoi dung, khong phai ngay UTC.
+    const ISO = /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
+    const m = typeof now === "string" ? now.match(ISO) : null;
+    const valid = m && !Number.isNaN(new Date(now).getTime());
+    const referenceTime = valid ? (now as string) : new Date().toISOString();
+    const ref = referenceTime.match(ISO)!;
+    const WEEKDAYS = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+    const weekday =
+      WEEKDAYS[new Date(Date.UTC(Number(ref[1]), Number(ref[2]) - 1, Number(ref[3]))).getUTCDay()];
+    const offset = ref[5] === "Z" ? "+00:00" : ref[5];
 
     const systemPrompt = `Bạn là trợ lý bóc tách công việc từ tin nhắn/email mà người khác giao. Người dùng dán vào một đoạn văn (tiếng Việt hoặc Anh). Trích xuất các ĐẦU VIỆC cần làm và CHỈ trả về JSON đúng schema.
 
@@ -69,7 +75,7 @@ TỪNG TRƯỜNG:
 - description: gộp đủ ngữ cảnh quan trọng (kênh, người phụ trách, link, điều kiện). Nếu thông tin thiếu thì để ngắn gọn, KHÔNG bịa thêm. Nếu không có gì để ghi thì để null.
 - priority: "high" nếu có "gấp/urgent/asap/trước hạn...", "low" nếu "khi nào rảnh/khi tiện", còn lại "medium".
 - estimate_minutes: ước lượng thời gian (15, 30, 60, 90, 120...).
-- deadline: chuỗi ISO 8601 có offset, hoặc null. Suy ra từ "thứ 4", "trước thứ 6", "ngày mai 5h chiều", "cuối tuần này"... Mốc thời gian hiện tại: ${referenceTime}. Nếu chỉ có ngày, đặt 18:00. Không rõ thì để null.
+- deadline: chuỗi ISO 8601 có offset, hoặc null. Suy ra từ "thứ 4", "trước thứ 6", "ngày mai 5h chiều", "cuối tuần này"... Mốc thời gian hiện tại theo đồng hồ của người dùng: ${referenceTime} (${weekday}). Mọi deadline phải ghi theo đúng múi giờ ${offset} của người dùng. Nếu chỉ có ngày, đặt 18:00 theo múi giờ đó. Không rõ thì để null.
 - Nếu không có việc rõ ràng, trả {"tasks": []}.
 
 VÍ DỤ:
