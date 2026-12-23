@@ -6,6 +6,8 @@ import {
   itemsForDay,
   localIsoWithOffset,
   occurrenceDeadline,
+  parseHiddenWeekdays,
+  visibleDays,
   summarizeDay,
   taskOccursOn,
   toLocalInputValue,
@@ -196,5 +198,27 @@ describe("toLocalInputValue", () => {
     expect(toLocalInputValue("khong phai ngay")).toBeNull();
     expect(toLocalInputValue(null)).toBeNull();
     expect(toLocalInputValue("")).toBeNull();
+  });
+});
+
+describe("ẩn thứ trên lịch", () => {
+  it("parseHiddenWeekdays đọc danh sách hợp lệ, bỏ trùng và giá trị lạ", () => {
+    expect(parseHiddenWeekdays("[0]")).toEqual([0]);
+    expect(parseHiddenWeekdays('[6,0,0,9,-1,1.5,"x"]')).toEqual([0, 6]);
+  });
+  it("dữ liệu hỏng hoặc rỗng thì không ẩn gì", () => {
+    expect(parseHiddenWeekdays(null)).toEqual([]);
+    expect(parseHiddenWeekdays("khong phai json")).toEqual([]);
+    expect(parseHiddenWeekdays('{"a":1}')).toEqual([]);
+  });
+  it("không cho ẩn cả 7 ngày", () => {
+    expect(parseHiddenWeekdays("[0,1,2,3,4,5,6]")).toEqual([]);
+  });
+  it("visibleDays bỏ Chủ nhật khỏi một tuần", () => {
+    const week = getWeekDays(getWeekStart(new Date(2026, 11, 24)));
+    const shown = visibleDays(week, [0]);
+    expect(shown).toHaveLength(6);
+    expect(shown.every((d) => d.getDay() !== 0)).toBe(true);
+    expect(visibleDays(week, [])).toBe(week);
   });
 });
