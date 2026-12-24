@@ -1,98 +1,154 @@
-# nhelper (Master Task)
+<div align="center">
 
-[English](README.md) | Tiếng Việt
+# Master Task
 
-Ứng dụng web quản lý công việc cá nhân theo lịch tuần. Người dùng tạo task (một lần hoặc lặp lại), xếp lên lịch, theo dõi khối lượng công việc, và dán tin nhắn/email để AI bóc tách thành task.
+**Ứng dụng quản lý công việc theo lịch tuần, có AI Inbox biến một tin nhắn dán vào thành các task xếp được lên lịch.**
 
-Tên hiển thị trong ứng dụng: **Master Task**. Tên repo: **nhelper**. Giao diện bằng tiếng Việt.
+[![CI](https://github.com/akkona197/nhelper/actions/workflows/ci.yml/badge.svg)](https://github.com/akkona197/nhelper/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e?logo=supabase&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white)
 
-Bản đang chạy: https://master-task.akkona197.workers.dev
+[Bản đang chạy](https://master-task.akkona197.workers.dev) · [English](README.md) · Tiếng Việt
+
+![Lịch xem theo tuần](docs/screenshots/calendar-week.png)
+
+</div>
+
+> Tên repo: `nhelper`. Tên sản phẩm: **Master Task**. Giao diện bằng tiếng Việt. Ảnh minh hoạ dùng dữ liệu mẫu hư cấu.
+
+## Mục lục
+
+- [Bài toán](#bài-toán)
+- [Tính năng](#tính-năng)
+- [Ảnh minh hoạ](#ảnh-minh-hoạ)
+- [Kiến trúc](#kiến-trúc)
+- [Cách làm kỹ thuật](#cách-làm-kỹ-thuật)
+- [Bảo mật và quyền riêng tư](#bảo-mật-và-quyền-riêng-tư)
+- [Các quyết định thiết kế](#các-quyết-định-thiết-kế)
+- [Chạy trên máy](#chạy-trên-máy)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Giới hạn hiện tại](#giới-hạn-hiện-tại)
+- [Cách sản phẩm được xây](#cách-sản-phẩm-được-xây)
+
+## Bài toán
+
+Trong một nhóm vận hành chăm sóc khách hàng, việc được giao qua tin nhắn: tasklist tuần từ trưởng nhóm, yêu cầu từ nhóm khác, lời nhắc trong nhóm chat. Một tin nhắn thường trộn nhiều đầu việc với nhãn, người phụ trách, đường link và hạn chót viết tự do. Chép tay từng việc vào công cụ quản lý thì chậm và dễ sót.
+
+Master Task xử lý đúng chỗ đó: dán tin nhắn vào, xem các task AI tách ra, thêm những task cần vào lịch.
 
 ## Tính năng
 
-| Màn hình  | Route            | Chức năng                                                                                                                                           |
-| --------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trang chủ | `/`              | Lối vào nhanh tới các màn hình                                                                                                                      |
-| Lịch      | `/lich`          | Xem theo Ngày, 3 ngày, Tuần, Tháng. Kéo thả task giữa các ngày, kéo task vào dự án hoặc nhãn để gán, dời task quá hạn về hôm nay, chỉnh độ rộng cột |
-| Workload  | `/workload`      | Tổng giờ ước tính theo tuần, trung bình giờ mỗi ngày (chia 6 ngày làm việc, trừ Chủ nhật), tỷ lệ hoàn thành, biểu đồ giờ ước tính theo ngày         |
-| AI Inbox  | `/inbox`         | Dán đoạn tin nhắn/email, AI trả về danh sách task đề xuất (tiêu đề, mô tả, ưu tiên, thời gian ước tính, deadline) để thêm từng task                 |
-| Thông báo | `/notifications` | Danh sách thông báo trong ứng dụng, bật thông báo trình duyệt, đánh dấu đã đọc, xoá                                                                 |
-| Bảng ghim | `/board`         | Giấy note kéo thả, đổi kích cỡ, đổi màu, đính kèm ảnh                                                                                               |
-| Feedback  | `/feedback`      | Gửi góp ý (lỗi, ý tưởng, khác)                                                                                                                      |
-| Hồ sơ     | `/profile`       | Thông tin cá nhân, ảnh đại diện, cá nhân hóa giao diện, hình nền                                                                                    |
-| Đăng nhập | `/auth`          | Đăng nhập và tạo tài khoản bằng Supabase Auth                                                                                                       |
+| Mảng            | Làm được gì                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Lịch            | Xem theo Ngày, 3 ngày, Tuần, Tháng. Kéo thả task giữa các ngày, vào dự án hoặc nhãn. Chọn được thứ nào hiện trên lịch           |
+| Task lặp        | Lặp hằng ngày hoặc theo thứ, có ngày bắt đầu và kết thúc. Mỗi lần lặp được tick xong, dời ngày, ghi chú riêng                   |
+| AI Inbox        | Dán tin nhắn hoặc email, nhận danh sách task đề xuất (tiêu đề, mô tả, ưu tiên, thời gian ước tính, deadline), chọn task để thêm |
+| Workload        | Tổng giờ ước tính theo tuần, trung bình mỗi ngày làm việc (thứ 2 tới thứ 7), tỷ lệ hoàn thành, biểu đồ theo ngày, xuất CSV      |
+| Nhắc việc       | Thông báo trong app và trên trình duyệt trước giờ bắt đầu hoặc deadline, đẩy theo thời gian thực                                |
+| Ghi chú         | Ghi chú có định dạng và ảnh cho từng task (Tiptap), cùng bảng ghim giấy note kéo thả                                            |
+| Trang chủ       | Lời chào kèm số việc hôm nay, tiến độ trong ngày và một câu động viên đổi được                                                  |
+| Vòng feedback   | Người dùng gửi lỗi và ý tưởng ngay trong app. Trigger trong database biến mỗi góp ý thành một task trên lịch của chủ app        |
+| Dữ liệu sử dụng | Chỉ ghi khi người dùng đồng ý, không ghi nội dung, có nút bật tắt và nút xoá. Xem [docs/DATA.md](docs/DATA.md)                  |
+| Điện thoại      | Thanh bên tự thu gọn, bố cục đã kiểm ở chiều ngang 390 px                                                                       |
 
-Chức năng bổ trợ:
+## Ảnh minh hoạ
 
-- Task lặp lại theo ngày hoặc theo thứ trong tuần, có ngày bắt đầu và ngày kết thúc. Mỗi lần xuất hiện của task lặp được lưu thành một bản ghi riêng trong `task_instances`.
-- Nhắc việc: hook `useReminders` kiểm tra mỗi phút, khi chạm mốc `reminder_minutes` thì hiện toast, gửi thông báo trình duyệt (nếu được cấp quyền) và ghi vào bảng `notifications`. Thông báo mới cũng đẩy realtime qua Supabase Realtime.
-- Ghi chú theo task bằng trình soạn thảo rich text (Tiptap), có ảnh.
-- Hướng dẫn lần đầu (Welcome và Tour) do nhân vật Bé Lúa dẫn đường.
+|                      Workload                       |                                Trang chủ trên điện thoại                                 |
+| :-------------------------------------------------: | :--------------------------------------------------------------------------------------: |
+| ![Màn hình Workload](docs/screenshots/workload.png) | <img src="docs/screenshots/home-mobile.png" width="260" alt="Trang chủ trên điện thoại"> |
 
-## Công nghệ
+## Kiến trúc
 
-- Framework: TanStack Start, TanStack Router, TanStack Query, React 19, TypeScript
-- Build: Vite 7, Nitro
-- UI: Tailwind CSS 4, shadcn/ui (Radix UI), lucide-react, framer-motion, Recharts, Sonner
-- Editor: Tiptap
-- Backend: Supabase (Postgres, Auth, Storage, Realtime, Edge Functions)
-- AI: Claude API (Anthropic Messages API), gọi từ Edge Function
-- Hosting: Cloudflare Workers (`wrangler.jsonc`)
-- Công cụ: ESLint, Prettier, Bun (`bunfig.toml`)
-
-## Cấu trúc thư mục
-
-```
-src/
-  routes/              Các màn hình (file-based routing của TanStack Router)
-  components/          Component ứng dụng (AppShell, TaskDialog, NotesPanel, Tour, ...)
-  components/ui/       Component shadcn/ui
-  context/             AuthContext, PreferencesContext
-  hooks/               useReminders, use-mobile
-  integrations/supabase/  Client, middleware xác thực, types sinh tự động
-  lib/scheduling.ts    Kiểu dữ liệu task và logic xác định task lặp xuất hiện vào ngày nào
-supabase/
-  config.toml
-  functions/parse-tasks/  Edge Function bóc tách task bằng AI
-  migrations/             Schema, RLS policy, trigger
-.github/workflows/
-  backup.yml           Sao lưu dữ liệu Supabase hằng ngày
+```mermaid
+flowchart LR
+  B["Trình duyệt<br/>React 19 + TanStack Start"] --> W["Cloudflare Workers<br/>hosting + SSR"]
+  B --> S[("Supabase<br/>Postgres + RLS, Auth,<br/>Storage, Realtime")]
+  B --> F["Edge Function<br/>parse-tasks"]
+  F --> C["Claude API<br/>structured outputs"]
+  G["GitHub Actions"] -->|"CI: kiểu, lint, test, build,<br/>migration + test RLS"| R["Pull request"]
+  G -->|"sao lưu mã hoá hằng ngày"| S
 ```
 
-## Mô hình dữ liệu
+- **Mô hình dữ liệu.** `tasks` lưu định nghĩa việc, `task_instances` lưu mỗi lần xuất hiện một dòng. Task lặp được tách theo từng ngày, nên tick xong hay dời một lần không ảnh hưởng các lần khác.
+- **Một nguồn duy nhất cho logic lịch.** "Ngày này có những việc gì" chỉ được định nghĩa một chỗ trong [`src/lib/scheduling.ts`](src/lib/scheduling.ts). Lịch, Workload và Trang chủ dùng chung.
+- **Phân quyền nằm trong database.** Mọi bảng trong schema `public` đều bật Row Level Security. Mỗi người chỉ đọc và ghi được dòng có `user_id` của chính mình.
 
-Bảng trong schema `public`: `profiles`, `projects`, `labels`, `tasks`, `task_instances`, `task_labels`, `task_notes`, `board_notes`, `notifications`, `feedback`.
+## Cách làm kỹ thuật
 
-Storage bucket: `avatars`, `note-images` (cả hai private, phân quyền theo thư mục `user_id`).
+| Việc                         | Được bảo đảm bằng cách nào                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| CI                           | Mỗi pull request chạy kiểm kiểu, ESLint, unit test và build production                                                             |
+| Unit test                    | Quy tắc lịch, lời báo lỗi và phần lọc dữ liệu sử dụng là hàm thuần, có test bằng Vitest                                            |
+| Test database                | CI áp toàn bộ migration vào một Postgres trống, rồi kiểm mọi bảng có RLS và người này không đọc, không sửa được dòng của người kia |
+| Migration                    | Thay đổi schema là các file SQL chỉ thêm, không sửa file cũ, trong [`supabase/migrations`](supabase/migrations)                    |
+| Chịu lỗi                     | Giao diện vẫn chạy khi một migration mới chưa được áp                                                                              |
+| Sao lưu                      | GitHub Action hằng ngày xuất từng bảng theo trang, đối chiếu số dòng với server, rồi lưu bản mã hoá AES-256                        |
+| Hướng dẫn cho người sửa code | [`CLAUDE.md`](CLAUDE.md) có bản đồ thư mục và các luật để các phần không chạm vào nhau                                             |
 
-Kiểu enum: `task_priority` (`low`, `medium`, `high`), `recurrence_type` (`none`, `daily`, `weekly`).
+## Bảo mật và quyền riêng tư
 
-Row Level Security bật cho các bảng dữ liệu người dùng. Mỗi người dùng chỉ đọc và ghi được dữ liệu có `user_id` của chính mình. Riêng `feedback`: người dùng thêm và xem được góp ý của mình, tài khoản chủ ứng dụng xem được toàn bộ. Trigger `on_feedback_insert` tự tạo task, task instance và thông báo cho chủ ứng dụng mỗi khi có góp ý mới (lỗi: ưu tiên cao, ý tưởng: trung bình, còn lại: thấp).
+- **Mọi bảng đều bật Row Level Security**, được kiểm trong CI bằng [`supabase/tests/rls.test.sql`](supabase/tests/rls.test.sql).
+- **HTML do người dùng nhập được làm sạch** bằng DOMPurify trước khi hiển thị ([`src/lib/sanitize.ts`](src/lib/sanitize.ts)).
+- **Function AI yêu cầu người dùng đã đăng nhập** (`verify_jwt = true`), giới hạn đầu vào 8.000 ký tự và kiểm mốc thời gian từ trình duyệt trước khi đưa vào prompt. Chi tiết lỗi của nhà cung cấp AI chỉ nằm trong log server.
+- **Feedback được giới hạn ngay trong database**: mỗi tài khoản 10 lần trong 24 giờ, email người gửi lấy từ phiên đăng nhập chứ không lấy từ dữ liệu gửi lên.
+- **Khoá bí mật không tới trình duyệt.** Trình duyệt chỉ dùng publishable key. Khoá Anthropic nằm trong secret của Edge Function.
+- **Dữ liệu sử dụng chỉ ghi khi có đồng ý.** Policy RLS từ chối mọi sự kiện của người chưa đồng ý. Sự kiện không chứa tiêu đề, mô tả hay ghi chú, và người dùng tự xoá được dữ liệu của mình. Chi tiết trong [docs/DATA.md](docs/DATA.md).
 
-Trigger `on_auth_user_created` tạo bản ghi `profiles` khi có người dùng mới.
+## Các quyết định thiết kế
+
+**Chọn nhà cung cấp và model AI.** AI Inbox đổi nhà cung cấp nhiều lần trong thời gian ngắn, mỗi lần đổi đều do một ràng buộc cụ thể:
+
+1. Bắt đầu bằng dịch vụ AI đi kèm công cụ no-code ban đầu.
+2. Chuyển function `parse-tasks` sang Google Gemini để tự nắm phần tích hợp.
+3. Thêm cơ chế xoay vòng nhiều model Gemini khi từng model chạm giới hạn miễn phí.
+4. Chuyển sang Cloudflare Workers AI khi gói miễn phí của Gemini không còn dùng được ở khu vực triển khai.
+5. Thử Llama 3.1 8B làm model chính để nhanh hơn, 70B làm dự phòng.
+6. Chốt Llama 3.3 70B fp8-fast làm chính và 8B dự phòng, kèm prompt chặt hơn, vì chất lượng gom tách task quan trọng hơn tốc độ.
+7. Chuyển sang Claude API (Anthropic Messages API) với Claude Haiku 5.5 và structured outputs, để JSON schema do API bảo đảm chứ không chỉ dựa vào prompt. Model đặt qua biến `ANTHROPIC_MODEL` (mặc định `claude-haiku-5-5`), đổi được mà không sửa code.
+
+**Đầu ra có cấu trúc thay vì tự đọc văn bản.** Request truyền JSON schema qua `output_config.format`, mọi trường đều bắt buộc và `additionalProperties: false`. Phía trình duyệt vẫn xử lý phòng thủ: deadline AI trả sai định dạng được coi là "không có deadline" thay vì gây lỗi.
+
+**Quy tắc gom tách trong prompt.** Lỗi hay gặp nhất là tách một đầu việc thành nhiều task vì nó viết trên nhiều dòng, hoặc biến các dòng nhãn ("Kênh:", "PIC:", tiêu đề tuần) thành task. Prompt nêu rõ quy tắc gom tách và có một ví dụ mẫu.
+
+**Giờ địa phương, không dùng UTC.** Trình duyệt gửi giờ địa phương kèm độ lệch múi giờ, function cho model biết thứ trong tuần và múi giờ. Deadline được đổi về giờ địa phương ngay khi nhận, nên "ngày mai" và "thứ 6 5 giờ chiều" rơi đúng ngày với người dùng ở UTC+7.
+
+**Chống nhắc trùng.** Nhắc việc được kiểm mỗi phút trên trình duyệt. Mở nhiều tab hoặc tải lại trang có thể ghi trùng một lời nhắc. Trình duyệt kiểm database trước khi ghi và lọc trùng khi tải.
+
+**Đồng ý được database bảo đảm.** Phần ghi dữ liệu sử dụng có thể chỉ chặn ở giao diện. Đặt điều kiện đồng ý vào policy RLS nghĩa là một trình duyệt bị sửa cũng không ghi được sự kiện cho người chưa đồng ý.
+
+**Làm chủ dữ liệu và sao lưu.** App đã chuyển từ hosting và database của công cụ no-code sang Cloudflare Workers và project Supabase riêng. Vì repo công khai, bản xuất hằng ngày được mã hoá trước khi lưu thành artifact (giữ 90 ngày).
 
 ## Chạy trên máy
 
-Yêu cầu: Bun (hoặc Node.js 22 trở lên với npm) và một project Supabase.
+Cần Node.js 22 trở lên và một project Supabase.
 
 ```bash
-bun install
-bun run dev
+git clone https://github.com/akkona197/nhelper.git
+cd nhelper
+cp .env.example .env   # điền URL Supabase và publishable key
+npm install
+npm run dev
 ```
 
-Các lệnh khác:
+Áp schema bằng Supabase CLI:
 
 ```bash
-bun run build      # build production
-bun run build:dev  # build với mode development
-bun run preview    # chạy thử bản build
-bun run lint
-bun run format
+supabase link --project-ref <project-id>
+supabase db push
+```
+
+Deploy function AI:
+
+```bash
+supabase secrets set ANTHROPIC_API_KEY=<anthropic-api-key>
+# tuỳ chọn: đổi model (mặc định claude-haiku-5-5)
+# supabase secrets set ANTHROPIC_MODEL=<model-id>
+supabase functions deploy parse-tasks
 ```
 
 ### Biến môi trường
-
-Sao chép `.env.example` thành `.env` rồi điền giá trị. File `.env` không được commit (đã có trong `.gitignore`). Các biến cần có:
 
 | Biến                            | Dùng cho                                |
 | ------------------------------- | --------------------------------------- |
@@ -105,46 +161,64 @@ Sao chép `.env.example` thành `.env` rồi điền giá trị. File `.env` kh�
 
 Chỉ đặt publishable key trong `.env`. Không đưa service role key vào repo.
 
-### Thiết lập database
+### Các lệnh
 
-Áp dụng toàn bộ file trong `supabase/migrations/` theo thứ tự tên file lên project Supabase của bạn, ví dụ bằng Supabase CLI:
+| Lệnh                   | Làm gì                                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Chạy bản phát triển                                                                                                  |
+| `npm run build`        | Build production                                                                                                     |
+| `npm test`             | Unit test (Vitest)                                                                                                   |
+| `npm run lint`         | ESLint                                                                                                               |
+| `npx tsc --noEmit`     | Kiểm kiểu                                                                                                            |
+| `./scripts/db-test.sh` | Áp toàn bộ migration vào một Postgres thử nghiệm rồi chạy test RLS và trigger ([chi tiết](supabase/tests/README.md)) |
 
-```bash
-supabase link --project-ref <project-id>
-supabase db push
-```
+### Triển khai
 
-Lưu ý: migration `20260728050000_feedback.sql` gắn cứng email chủ ứng dụng trong policy và trigger. Đổi email này trước khi dùng cho project khác.
+Merge vào `main` thì Cloudflare Workers tự deploy. Migration database và Edge Function được deploy tay bằng hai lệnh Supabase ở trên.
 
-## Edge Function `parse-tasks`
+### Sao lưu
 
-Nhận `{ message, now }`, gọi Claude API (Anthropic Messages API) để bóc tách task, trả về `{ tasks, model }`.
-
-- Model: `claude-haiku-5-5` (rẻ & nhanh). Đổi qua env `ANTHROPIC_MODEL` nếu cần (vd `claude-sonnet-5-5`).
-- Đầu ra ép theo JSON schema bằng structured outputs (`output_config.format`), nên schema do API đảm bảo chứ không chỉ dựa vào prompt. Mỗi task gồm `title`, `description`, `priority`, `estimate_minutes`, `deadline`.
-- Quy tắc gom tách: mỗi đầu việc là một task, các dòng nhãn hoặc thông tin (kênh, PIC, link, tiêu đề tuần) gộp vào mô tả, không tạo task riêng.
-
-Secret cần đặt cho function:
+Workflow sao lưu chạy lúc 00:00 giờ Việt Nam hằng ngày và cần ba secret của repo: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BACKUP_PASSPHRASE`. Giải mã một bản sao lưu:
 
 ```bash
-supabase secrets set ANTHROPIC_API_KEY=<anthropic-api-key>
-# tuỳ chọn: đổi model (mặc định claude-haiku-5-5)
-# supabase secrets set ANTHROPIC_MODEL=claude-sonnet-5-5
-supabase functions deploy parse-tasks
+gpg -d backup-YYYY-MM-DD.json.gpg > backup.json
 ```
 
-Cấu hình trong `supabase/config.toml` là `verify_jwt = true`, nghĩa là function yêu cầu access token hợp lệ của người dùng đã đăng nhập. Client (`src/routes/inbox.tsx`) gửi kèm token này khi gọi; trang Inbox nằm sau `RequireAuth` nên luôn có phiên đăng nhập. CORS vẫn cho phép mọi origin ở tầng function.
+## Cấu trúc thư mục
 
-## Triển khai
+```
+src/
+  lib/                    Quy tắc nghiệp vụ viết thành hàm thuần, có unit test
+  routes/                 Mỗi file một màn hình (TanStack Router)
+  components/             Thành phần dùng chung (ui/ là shadcn)
+  context/  hooks/        Đăng nhập, tuỳ chọn giao diện, nhắc việc, đồng ý ghi dữ liệu
+  integrations/supabase/  Client và kiểu dữ liệu sinh tự động
+supabase/
+  migrations/             Schema, policy RLS, trigger
+  functions/parse-tasks/  Edge Function của AI Inbox
+  tests/                  Test RLS và trigger chạy trong CI
+scripts/                  Chạy test database, xuất bản sao lưu
+docs/                     Chính sách và từ điển dữ liệu sử dụng
+.github/workflows/        CI và sao lưu hằng ngày
+```
 
-Cấu hình Cloudflare Workers nằm trong `wrangler.jsonc` (entry `@tanstack/react-start/server-entry`, cờ `nodejs_compat`).
+**Công nghệ:** TanStack Start, TanStack Router, React 19, TypeScript, Vite 7, Tailwind CSS 4, shadcn/ui, Tiptap, Recharts, Vitest, Supabase (Postgres, Auth, Storage, Realtime, Edge Functions), Cloudflare Workers, Claude API.
 
-Khi ứng dụng chạy trên hostname kết thúc bằng `lovable.app`, ứng dụng hiển thị `MovedNotice` và chuyển người dùng sang địa chỉ Cloudflare Workers ở trên.
+## Giới hạn hiện tại
 
-## Sao lưu dữ liệu
+- AI Inbox chưa có bộ đánh giá (eval). Model được chọn bằng thử tay, chưa đo độ chính xác, độ trễ hay chi phí.
+- Trang đăng nhập chưa có luồng quên mật khẩu.
+- Migration feedback ghi cứng email chủ app. Đổi email này trước khi dùng lại schema.
+- Sao lưu chỉ gồm bảng dữ liệu, chưa gồm file trong Storage.
+- Migration và Edge Function được deploy tay, chưa chạy từ CI.
+- Repo chưa có kiểm thử đầu cuối trên trình duyệt.
+- Giao diện chỉ có tiếng Việt.
 
-Workflow `.github/workflows/backup.yml` chạy lúc 00:00 giờ Việt Nam hằng ngày, và chạy tay được từ tab Actions. Workflow xuất các bảng `profiles`, `projects`, `labels`, `tasks`, `task_instances`, `task_labels`, `task_notes`, `board_notes`, `notifications`, `feedback` ra một file JSON, kiểm tra JSON hợp lệ bằng `jq`, mã hóa, rồi upload thành artifact lưu 90 ngày.
+## Cách sản phẩm được xây
 
-Cần đặt 3 secret trong Settings, Secrets and variables, Actions của repo: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BACKUP_PASSPHRASE`. Vì repo public, file sao lưu được mã hóa AES256 bằng `BACKUP_PASSPHRASE` trước khi upload. Giải mã: `gpg -d backup-YYYY-MM-DD.json.gpg > backup.json`.
+Tôi phụ trách phần xác định bài toán, yêu cầu và các quyết định thiết kế ở trên. Code được viết cùng trợ lý AI lập trình (ban đầu là công cụ no-code, sau đó là Claude).
 
-Workflow không sao lưu file trong Storage (`avatars`, `note-images`).
+## Tác giả
+
+**Phan Nguyễn Yến Nhi**, QA Team Lead trong vận hành chăm sóc khách hàng, xây công cụ cho các nhóm CX.
+[LinkedIn](https://www.linkedin.com/in/nhiphan197/) · [GitHub](https://github.com/akkona197)
